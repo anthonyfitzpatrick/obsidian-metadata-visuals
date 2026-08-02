@@ -12,6 +12,7 @@ import {
 } from 'obsidian';
 
 import type MetadataVisualsPlugin from './main';
+import type { SettingDefinitionItem } from 'obsidian';
 import {
 	createDefaultRule,
 	MetadataVisualRule,
@@ -54,12 +55,12 @@ interface FieldSelector {
 }
 
 /**
- * Classic Obsidian settings tab for Metadata Visuals.
+ * Settings tab for Metadata Visuals.
  *
- * The plugin intentionally uses PluginSettingTab.display() rather than
- * getSettingDefinitions() because it must support Obsidian 1.12.7. The UI is a
- * compact table grouped by metadata field so writers can manage many label
- * rules without large repeated cards.
+ * Obsidian 1.13 uses a declarative wrapper so the tab participates in Settings
+ * search. The compact rule editor stays imperative because its dynamic,
+ * drag-and-drop rows do not fit the declarative control model. The legacy
+ * display method remains solely for Obsidian 1.12.7 compatibility.
  */
 export class MetadataVisualsSettingsTab extends PluginSettingTab {
 	private hasAttemptedInitialFieldImport = false;
@@ -71,6 +72,19 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 		super(app, plugin);
 	}
 
+	/** Registers the custom editor with Obsidian's 1.13 Settings system. */
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [{
+			name: 'Metadata Visuals',
+			desc: 'Configure metadata labels, File Explorer visuals, smart folders, and bulk updates.',
+			render: (setting) => {
+				setting.settingEl.empty();
+				setting.settingEl.addClass('metadata-visuals-settings-root');
+				this.renderSettings(setting.settingEl);
+			},
+		}];
+	}
+
 	/**
 	 * Rebuilds the entire settings page from current settings.
 	 *
@@ -79,7 +93,11 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 	 * save directly into plugin.settings and then call plugin.saveSettings().
 	 */
 	display(): void {
-		const { containerEl } = this;
+		this.renderSettings(this.containerEl);
+	}
+
+	/** Renders the dynamic settings editor into the supplied root element. */
+	private renderSettings(containerEl: HTMLElement): void {
 
 		this.normalizeRuleValues();
 		this.normalizeAllowedValues();
@@ -174,7 +192,7 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 
 				if (!refreshedFields.includes(selectedNewField)) {
 					selectedNewField = '';
-					this.display();
+					this.refreshSettings();
 					return;
 				}
 
@@ -187,7 +205,7 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 				this.setCollapsedRuleGroup(selectedNewField, false);
 				this.plugin.settings.rules.push(...this.createRulesForFieldValues(selectedNewField));
 				await this.plugin.saveSettings();
-				this.display();
+				this.refreshSettings();
 			});
 
 		addRuleButtonEl = addRuleButton.buttonEl;
@@ -199,6 +217,25 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 		}
 
 		this.renderAboutFooter(containerEl);
+	}
+
+	/**
+	 * Rebuilds the tab through the available Settings API.
+	 *
+	 * Obsidian 1.13 refreshes the declarative definition and its custom render
+	 * callback. Obsidian 1.12.7 does not provide update(), so it uses the legacy
+	 * display method retained for that supported version.
+	 */
+	private refreshSettings(): void {
+		const tab = this as unknown as { update?: () => void };
+
+		if (typeof tab.update === 'function') {
+			tab.update();
+			return;
+		}
+
+		const legacyTab = this as unknown as { display: () => void };
+		legacyTab.display();
 	}
 
 	/**
@@ -381,7 +418,7 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 		this.hasAttemptedInitialFieldImport = true;
 		void this.importFieldDefinitions().then((result) => {
 			if (result.changed) {
-				this.display();
+				this.refreshSettings();
 			}
 		});
 	}
@@ -443,7 +480,7 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 						}
 
 						await this.plugin.saveSettings();
-						this.display();
+						this.refreshSettings();
 					});
 				toggle.toggleEl.setAttribute('aria-label', 'Use for File Explorer');
 				toggle.toggleEl.insertAdjacentElement(
@@ -486,7 +523,7 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 
 						this.setCollapsedRuleGroup(field, false);
 						await this.plugin.saveSettings();
-						this.display();
+						this.refreshSettings();
 					});
 			});
 
@@ -541,7 +578,7 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 	private async setRuleGroupCollapsed(field: string, collapsed: boolean): Promise<void> {
 		this.setCollapsedRuleGroup(field, collapsed);
 		await this.plugin.saveSettings();
-		this.display();
+		this.refreshSettings();
 	}
 
 	/**
@@ -703,7 +740,7 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 				}
 
 				await this.plugin.saveSettings();
-				this.display();
+				this.refreshSettings();
 		});
 	}
 
@@ -766,7 +803,7 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 			}
 
 			this.moveRuleWithinGroup(rules, fromIndex, index);
-			void this.plugin.saveSettings().then(() => this.display());
+			void this.plugin.saveSettings().then(() => this.refreshSettings());
 		});
 	}
 

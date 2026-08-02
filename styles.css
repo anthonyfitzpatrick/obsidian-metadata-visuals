@@ -163,6 +163,12 @@
 	justify-content: center;
 }
 
+/* Remove the generic declarative-settings row chrome around the custom editor. */
+.metadata-visuals-settings-root {
+	border: 0;
+	padding: 0;
+}
+
 .metadata-visuals-about-link {
 	align-items: center;
 	background: var(--background-primary);
