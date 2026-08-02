@@ -22,6 +22,11 @@ import {
 	MetadataVisualsSettings,
 } from './types';
 
+interface BulkUpdateValue {
+	value: string;
+	icon: string;
+}
+
 /**
  * Main Obsidian plugin entry point.
  *
@@ -36,6 +41,7 @@ export default class MetadataVisualsPlugin extends Plugin {
 	private matcher!: MetadataRuleMatcher;
 	private explorerIcons!: FileExplorerIconRenderer;
 	private metadataProperties!: MetadataPropertiesRenderer;
+	private metadataMenuSyncInProgress = false;
 
 	/**
 	 * Loads settings, constructs the collaborating services, and subscribes to
@@ -63,6 +69,14 @@ export default class MetadataVisualsPlugin extends Plugin {
 			() => this.settings.rules,
 			() => this.settings.colourMetadata,
 		);
+
+		// Metadata Menu stores Select-field choices outside Obsidian's metadata
+		// cache. Read them before context menus can be opened, then keep the local
+		// vocabulary current while that optional source is installed.
+		await this.syncMetadataMenuValues();
+		this.registerInterval(window.setInterval(() => {
+			void this.syncMetadataMenuValues();
+		}, 2_000));
 
 		this.addSettingTab(new MetadataVisualsSettingsTab(this.app, this));
 
@@ -527,13 +541,14 @@ export default class MetadataVisualsPlugin extends Plugin {
 	 *
 	 * For a field such as Editing Status, the menu becomes:
 	 * Metadata Visuals > Apply Editing Status > To Do / In Progress / Done.
-	 * Values are taken from rule.value, which is the raw frontmatter value, not
-	 * the icon, emoji, preview text, or colour.
+	 * Values are taken from visual rules and the field's configured value list.
+	 * This keeps a Select list's newly added choices available for bulk updates
+	 * even before the user assigns those choices a custom visual rule.
 	 */
 	private addBulkUpdateActions(menu: Menu, files: TAbstractFile[]): void {
 		const ruleGroups = this.getBulkUpdateRuleGroups();
 
-		for (const [field, rules] of ruleGroups) {
+		for (const [field, values] of ruleGroups) {
 			menu.addItem((item) => {
 				item
 					.setTitle(`Apply ${field}`)
@@ -545,13 +560,13 @@ export default class MetadataVisualsPlugin extends Plugin {
 					return;
 				}
 
-				for (const rule of rules) {
+				for (const value of values) {
 					submenu.addItem((valueItem) => {
 						valueItem
-							.setTitle(rule.value)
-							.setIcon(rule.icon)
+							.setTitle(value.value)
+							.setIcon(value.icon)
 							.onClick(async () => {
-								await this.applyBulkMetadataValue(files, field, rule.value);
+								await this.applyBulkMetadataValue(files, field, value.value);
 							});
 					});
 				}
@@ -563,10 +578,12 @@ export default class MetadataVisualsPlugin extends Plugin {
 	 * Groups current rules by metadata field for the bulk update menu.
 	 *
 	 * Empty placeholder rules are skipped, and duplicate values within the same
-	 * field are collapsed so the user does not see repeated menu actions.
+	 * field are collapsed so the user does not see repeated menu actions. Values
+	 * imported from a Select list are appended with a neutral icon unless a
+	 * visual rule already supplies their icon.
 	 */
-	private getBulkUpdateRuleGroups(): Map<string, MetadataVisualRule[]> {
-		const groups = new Map<string, MetadataVisualRule[]>();
+	private getBulkUpdateRuleGroups(): Map<string, BulkUpdateValue[]> {
+		const groups = new Map<string, BulkUpdateValue[]>();
 
 		for (const rule of this.settings.rules) {
 			const field = rule.field.trim();
@@ -576,16 +593,136 @@ export default class MetadataVisualsPlugin extends Plugin {
 				continue;
 			}
 
-			const rules = groups.get(field) ?? [];
+			const values = groups.get(field) ?? [];
 
-			if (!rules.some((existingRule) => existingRule.value === value)) {
-				rules.push(rule);
+			if (!values.some((existingValue) => existingValue.value === value)) {
+				values.push({ value, icon: rule.icon });
 			}
 
-			groups.set(field, rules);
+			groups.set(field, values);
+		}
+
+		for (const [field, configuredValues] of Object.entries(this.settings.allowedValues)) {
+			const values = groups.get(field);
+
+			// A value list only becomes a bulk-update source after the field has a
+			// visual rule group. This retains the existing opt-in behaviour.
+			if (!values) {
+				continue;
+			}
+
+			const configuredValueSet = new Set<string>();
+			const configuredMenuValues: BulkUpdateValue[] = [];
+
+			for (const configuredValue of configuredValues) {
+				const value = configuredValue.trim();
+
+				if (!value || configuredValueSet.has(value)) {
+					continue;
+				}
+
+				configuredValueSet.add(value);
+				configuredMenuValues.push(
+					values.find((existingValue) => existingValue.value === value)
+						?? { value, icon: 'tag' },
+				);
+			}
+
+			// The Select definition is the user-facing source of truth for order.
+			// Retain rule-only values after it so legacy/manual rules remain usable.
+			groups.set(field, [
+				...configuredMenuValues,
+				...values.filter((existingValue) => !configuredValueSet.has(existingValue.value)),
+			]);
 		}
 
 		return groups;
+	}
+
+	/**
+	 * Refreshes the optional Metadata Menu Select-field vocabulary. Its data file
+	 * is outside the vault event stream, so a short registered interval is used
+	 * while the plugin is running. The imported values remain available if the
+	 * source plugin is later removed.
+	 */
+	private async syncMetadataMenuValues(): Promise<void> {
+		if (this.metadataMenuSyncInProgress) {
+			return;
+		}
+
+		this.metadataMenuSyncInProgress = true;
+
+		try {
+			const definitionsPath = `${this.app.vault.configDir}/plugins/metadata-menu/data.json`;
+
+			if (!await this.app.vault.adapter.exists(definitionsPath)) {
+				return;
+			}
+
+			const definitions = this.parseMetadataMenuValues(
+				JSON.parse(await this.app.vault.adapter.read(definitionsPath)) as unknown,
+			);
+			let changed = false;
+
+			for (const [field, importedValues] of definitions) {
+				const existingValues = this.settings.allowedValues[field] ?? [];
+				// Keep Metadata Menu's current order authoritative, but retain values
+				// previously imported from a definition that no longer contains them.
+				const mergedValues = Array.from(new Set([
+					...importedValues,
+					...existingValues,
+				]));
+
+				if (existingValues.join('\u0000') !== mergedValues.join('\u0000')) {
+					this.settings.allowedValues[field] = mergedValues;
+					changed = true;
+				}
+			}
+
+			if (changed) {
+				await this.saveSettings();
+			}
+		} catch (error) {
+			console.warn('Metadata Visuals: unable to read Metadata Menu field definitions.', error);
+		} finally {
+			this.metadataMenuSyncInProgress = false;
+		}
+	}
+
+	/** Extracts non-empty Select choices from Metadata Menu's persisted data. */
+	private parseMetadataMenuValues(data: unknown): Map<string, string[]> {
+		const definitions = new Map<string, string[]>();
+
+		if (!this.isRecord(data) || !Array.isArray(data.presetFields)) {
+			return definitions;
+		}
+
+		for (const presetField of data.presetFields) {
+			if (!this.isRecord(presetField) || typeof presetField.name !== 'string'
+				|| !this.isRecord(presetField.options)) {
+				continue;
+			}
+
+			const field = presetField.name.trim();
+			const valuesList = presetField.options.valuesList;
+			const values = Array.isArray(valuesList)
+				? valuesList
+				: this.isRecord(valuesList)
+					? Object.entries(valuesList)
+						.sort(([keyA], [keyB]) => Number(keyA) - Number(keyB))
+						.map(([, value]) => value)
+					: [];
+			const normalizedValues = values
+				.filter((value): value is string => typeof value === 'string')
+				.map((value) => this.normalizeStatusValue(value))
+				.filter((value) => value !== '');
+
+			if (field && normalizedValues.length > 0) {
+				definitions.set(field, Array.from(new Set(normalizedValues)));
+			}
+		}
+
+		return definitions;
 	}
 
 	/**

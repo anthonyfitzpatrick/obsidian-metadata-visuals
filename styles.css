@@ -147,13 +147,20 @@
 }
 
 .metadata-visuals-about-links {
-	align-items: center;
 	display: flex;
 	flex: 1 1 34rem;
+	flex-direction: column;
+	gap: 8px;
+	justify-content: center;
+	min-width: 0;
+}
+
+.metadata-visuals-about-links-row {
+	align-items: center;
+	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
-	justify-content: flex-start;
-	min-width: 0;
+	justify-content: center;
 }
 
 .metadata-visuals-about-link {

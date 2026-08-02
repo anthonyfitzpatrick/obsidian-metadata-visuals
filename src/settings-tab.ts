@@ -234,21 +234,32 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 		});
 
 		const linksEl = footerEl.createDiv('metadata-visuals-about-links');
+		const primaryLinksEl = linksEl.createDiv('metadata-visuals-about-links-row');
+		const secondaryLinksEl = linksEl.createDiv('metadata-visuals-about-links-row');
 		const links: Array<{
 			icon?: string;
 			className?: string;
 			label: string;
+			primary?: boolean;
 			url: string;
 		}> = [
 			{
 				icon: 'bug',
 				label: 'Report a bug',
-				url: 'https://wolf359.app/metadata-visuals/report-bug/',
+				primary: true,
+				url: 'https://github.com/anthonyfitzpatrick/obsidian-metadata-visuals/issues/new?template=bug_report.yml&title=%5BBug%20report%5D%3A%20',
 			},
 			{
 				icon: 'lightbulb',
 				label: 'Feature request',
-				url: 'https://wolf359.app/metadata-visuals/request-feature/',
+				primary: true,
+				url: 'https://github.com/anthonyfitzpatrick/obsidian-metadata-visuals/issues/new?template=feature_request.yml&title=%5BFeature%20request%5D%3A%20',
+			},
+			{
+				icon: 'user-round',
+				label: 'Anthony Fitzpatrick',
+				primary: true,
+				url: 'https://www.anthonyfitzpatrick.me/',
 			},
 			{
 				icon: 'globe',
@@ -268,7 +279,7 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 		];
 
 		for (const link of links) {
-			const linkEl = linksEl.createEl('button', {
+			const linkEl = (link.primary ? primaryLinksEl : secondaryLinksEl).createEl('button', {
 				cls: 'metadata-visuals-about-link',
 				type: 'button',
 			});

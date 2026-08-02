@@ -34,7 +34,7 @@ For a manual test install, place these files in your vault plugin folder:
 
 Then open Obsidian Settings -> Community plugins, reload plugins if needed, and enable Metadata Visuals. The About logo is bundled into `main.js`, so no extra image files are required at runtime.
 
-The plugin does not require Metadata Menu, Dataview, Iconize, Templater, internet access, or any runtime `node_modules` folder. Optional field-definition import is a one-time copy into Metadata Visuals' own settings.
+The plugin does not require Metadata Menu, Dataview, Iconize, Templater, internet access, or any runtime `node_modules` folder. Imported field definitions are retained in Metadata Visuals' own settings; when Metadata Menu is installed, its Select choices are also synchronized locally in the background.
 
 ## Core Concepts
 
@@ -152,7 +152,7 @@ Click the header to collapse or expand the group. Collapsed state is saved and r
 
 The metadata field name is read-only. Field selection happens only when creating a new rule group.
 
-There is no manual `Add row` or `Add missing rows` control. A group is generated from the available values for its field. If you need more rows, add or import the missing values and recreate the group.
+There is no manual `Add row` or `Add missing rows` control. A group is generated from the available values for its field. If you need additional visual-rule rows, add or import the missing values and recreate the group. Newly added Metadata Menu Select choices are still available for bulk updates immediately after synchronization, even without a visual-rule row.
 
 <p align="center">
   <img src="screenshots/collapsed-rule-group.png" alt="Collapsed Metadata Visuals Editing Status rule group header with toggles and Delete rule button." width="760">
@@ -318,6 +318,8 @@ When a folder is selected, Metadata Visuals updates all descendant markdown note
 
 Existing frontmatter is preserved as YAML data. Notes without frontmatter receive a new frontmatter block.
 
+For a field with an imported Metadata Menu Select list, the submenu follows the order configured in that list. A newly added choice appears shortly after it is saved and uses the standard tag icon until you add a matching visual rule; matching rules continue to supply their configured icon.
+
 <div align="center">
   <p><strong>Before</strong></p>
   <img src="screenshots/bulk-metadata-update-menu.png" alt="Before bulk update: Metadata Visuals context menu applying Editing Status to selected notes." width="870">
@@ -331,16 +333,20 @@ Existing frontmatter is preserved as YAML data. Notes without frontmatter receiv
 
 Metadata Visuals can import configured possible values from known local sources. Currently, it can read Metadata Menu's local `data.json` if it exists.
 
-This is a one-time copy:
+Imported field definitions are retained locally and refreshed while Metadata
+Menu is installed:
 
 - Metadata Visuals imports field names and possible values.
 - Imported values are saved into Metadata Visuals' own settings.
-- Metadata Visuals does not require Metadata Menu at runtime.
+- New Select choices appear in applicable bulk-update menus shortly after they
+  are added in Metadata Menu, even before a visual rule is configured for them.
+- Bulk-update submenus follow the Select list's configured order. Existing
+  rule-only values remain available after the listed choices.
 - If Metadata Menu is removed later, imported values remain available.
 
 This is useful when a field has possible values that have not been used in any note yet.
 
-Import runs quietly when the settings page opens and again before a new rule group is created. If no supported definition file exists, Metadata Visuals falls back to values already used in notes. The plugin remains fully standalone after import because it stores imported values in its own `data.json`.
+Import runs quietly when the settings page opens and again before a new rule group is created. While Metadata Menu is installed, its Select choices are also checked in the background; if no supported definition file exists, Metadata Visuals falls back to values already used in notes. The plugin remains usable after Metadata Menu is removed because it stores imported values in its own `data.json`.
 
 <div align="center">
   <p><strong>Before</strong></p>
@@ -355,13 +361,12 @@ Import runs quietly when the settings page opens and again before a new rule gro
 
 The bottom of the settings page shows the official Metadata Visuals logo, the installed plugin version, creator credit, and support links.
 
-The footer buttons are:
+The footer has two centred button rows:
 
-- Report a bug
-- Feature request
-- wolf359.app
-- Wolf 359 Press
-- Buy me a coffee
+- Top row: Report a bug (opens the GitHub bug-report form), Feature request
+  (opens the GitHub feature-request form), and Anthony Fitzpatrick (opens
+  https://www.anthonyfitzpatrick.me/).
+- Bottom row: wolf359.app, Wolf 359 Press, and Buy me a coffee.
 
 `Buy me a coffee` is visually highlighted. All links open in the system browser.
 
@@ -494,8 +499,9 @@ The plugin removes its injected File Explorer and Properties styles when unloade
 ---
 
 <p align="center">
-  <a href="https://wolf359.app/metadata-visuals/report-bug/">🐞 Report a bug</a> |
-  <a href="https://wolf359.app/metadata-visuals/request-feature/">💡 Feature request</a> |
+  <a href="https://github.com/anthonyfitzpatrick/obsidian-metadata-visuals/issues/new?template=bug_report.yml&amp;title=%5BBug%20report%5D%3A%20">🐞 Report a bug</a> |
+  <a href="https://github.com/anthonyfitzpatrick/obsidian-metadata-visuals/issues/new?template=feature_request.yml&amp;title=%5BFeature%20request%5D%3A%20">💡 Feature request</a> |
+  <a href="https://www.anthonyfitzpatrick.me/">👤 Anthony Fitzpatrick</a> |
   <a href="https://wolf359.app/">🌐 wolf359.app</a> |
   <a href="https://wolf359.press/">📚 Wolf 359 Press</a> |
   <a href="https://buymeacoffee.com/wolf359pressab"><img src="assets/buy-me-a-coffee.jpeg" alt="" width="16" height="16" style="vertical-align: text-bottom;"> Buy me a coffee</a>
