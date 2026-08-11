@@ -44,6 +44,12 @@ const TARGET_OPTIONS: Record<MetadataVisualRuleTarget, string> = {
 };
 
 const WORKFLOW_VALUE_ORDER = ['To Do', 'In Progress', 'Done'];
+const BASES_COLOUR_SETTING_NAME = 'Colour properties in Bases';
+const BASES_COLOUR_SETTING_DESCRIPTION = 'Apply matching Metadata Visuals property colours to values displayed in Obsidian Bases.';
+const FILE_EXPLORER_FIELD_SETTING_NAME = 'File Explorer field';
+const FILE_EXPLORER_FIELD_SETTING_DESCRIPTION = 'Choose the metadata field whose rules colour File Explorer notes.';
+const ENABLED_FOLDERS_SETTING_NAME = 'Colour enabled folders';
+const ENABLED_FOLDERS_SETTING_DESCRIPTION = 'Apply the selected File Explorer field\'s visual rules to folders enabled from the File Explorer context menu.';
 interface FieldDefinitionImportResult {
 	foundDefinitions: boolean;
 	changed: boolean;
@@ -80,7 +86,7 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 			render: (setting) => {
 				setting.settingEl.empty();
 				setting.settingEl.addClass('metadata-visuals-settings-root');
-				this.renderSettings(setting.settingEl);
+				this.renderSettings(setting.settingEl.createDiv('metadata-visuals-settings-content'));
 			},
 		}];
 	}
@@ -118,6 +124,63 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 			text: 'Create visual labels from frontmatter metadata.',
 		});
 
+		new Setting(containerEl)
+			.setName('Colour note metadata')
+			.addToggle((toggle) => {
+				toggle
+					.setValue(this.plugin.settings.colourMetadata)
+					.onChange(async (value) => {
+						this.plugin.settings.colourMetadata = value;
+						await this.plugin.saveSettings();
+					});
+				toggle.toggleEl.setAttribute('aria-label', 'Colour note metadata');
+			});
+
+		new Setting(containerEl)
+			.setName(BASES_COLOUR_SETTING_NAME)
+			.setDesc(BASES_COLOUR_SETTING_DESCRIPTION)
+			.addToggle((toggle) => {
+				toggle
+					.setValue(this.plugin.settings.colourBases)
+					.onChange(async (value) => {
+						this.plugin.settings.colourBases = value;
+						await this.plugin.saveSettings();
+					});
+				toggle.toggleEl.setAttribute('aria-label', BASES_COLOUR_SETTING_NAME);
+			});
+
+		this.plugin.ensureFileExplorerField();
+		const fileExplorerFields = Array.from(this.groupRulesByField().keys());
+		new Setting(containerEl)
+			.setName(FILE_EXPLORER_FIELD_SETTING_NAME)
+			.setDesc(FILE_EXPLORER_FIELD_SETTING_DESCRIPTION)
+			.addDropdown((dropdown) => {
+				for (const field of fileExplorerFields) {
+					dropdown.addOption(field, field);
+				}
+
+				dropdown
+					.setValue(this.plugin.settings.fileExplorerField)
+					.onChange(async (field) => {
+						this.plugin.settings.fileExplorerField = field;
+						await this.plugin.saveSettings();
+						this.refreshSettings();
+					});
+			});
+
+		new Setting(containerEl)
+			.setName(ENABLED_FOLDERS_SETTING_NAME)
+			.setDesc(ENABLED_FOLDERS_SETTING_DESCRIPTION)
+			.addToggle((toggle) => {
+				toggle
+					.setValue(this.plugin.settings.colourEnabledFolders)
+					.onChange(async (value) => {
+						this.plugin.settings.colourEnabledFolders = value;
+						await this.plugin.saveSettings();
+					});
+				toggle.toggleEl.setAttribute('aria-label', ENABLED_FOLDERS_SETTING_NAME);
+			});
+
 		const actionsEl = containerEl.createDiv('metadata-visuals-actions');
 		const actionsTextEl = actionsEl.createDiv('metadata-visuals-actions-text');
 		const actionsControlsEl = actionsEl.createDiv('metadata-visuals-actions-controls');
@@ -135,25 +198,6 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 		actionsTextEl.createDiv({
 			cls: 'metadata-visuals-actions-description',
 			text: 'Create a label group from a known metadata field.',
-		});
-
-		const metadataToggleEl = actionsControlsEl.createEl('label', {
-			cls: 'metadata-visuals-action-toggle',
-		});
-		const metadataToggle = new Setting(metadataToggleEl)
-			.addToggle((toggle) => {
-				toggle
-					.setValue(this.plugin.settings.colourMetadata)
-					.onChange(async (value) => {
-						this.plugin.settings.colourMetadata = value;
-						await this.plugin.saveSettings();
-					});
-				toggle.toggleEl.setAttribute('aria-label', 'Colour note metadata');
-			});
-		metadataToggle.settingEl.addClass('metadata-visuals-control-setting');
-		metadataToggleEl.createSpan({
-			cls: 'metadata-visuals-inline-toggle-label',
-			text: 'Colour note metadata',
 		});
 
 		const fieldSelectorEl = actionsControlsEl.createDiv('metadata-visuals-action-field');
@@ -426,10 +470,9 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 	/**
 	 * Renders one metadata field group, such as "Editing Status".
 	 *
-	 * Each group shows its metadata field as read-only text, the "Apply to
-	 * enabled folders" smart folder toggle, the exclusive "Use for File Explorer"
-	 * toggle, and a Delete rule button that removes the entire group. Field
-	 * selection happens only when creating a new group.
+	 * Each group shows its metadata field as read-only text and a Delete rule
+	 * button that removes the entire group. Field selection happens only when
+	 * creating a new group.
 	 */
 	private renderRuleGroup(
 		containerEl: HTMLElement,
@@ -439,7 +482,6 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 		const groupEl = containerEl.createDiv('metadata-visuals-rule-group');
 		const headerEl = groupEl.createDiv('metadata-visuals-rule-group-header');
 		const titleEl = headerEl.createDiv('metadata-visuals-rule-group-title');
-		const controlsEl = headerEl.createDiv('metadata-visuals-rule-group-controls');
 		const actionsEl = headerEl.createDiv('metadata-visuals-rule-group-actions');
 		const isCollapsed = this.isRuleGroupCollapsed(field);
 
@@ -467,46 +509,6 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 			cls: 'metadata-visuals-field-count',
 			text: `${rules.length} ${rules.length === 1 ? 'label' : 'labels'}`,
 		});
-
-		new Setting(controlsEl)
-			.addToggle((toggle) => {
-				toggle
-					.setValue(this.plugin.settings.fileExplorerField === field)
-					.onChange(async (value) => {
-						if (value) {
-							this.plugin.settings.fileExplorerField = field;
-						} else if (this.plugin.settings.fileExplorerField === field) {
-							this.plugin.settings.fileExplorerField = '';
-						}
-
-						await this.plugin.saveSettings();
-						this.refreshSettings();
-					});
-				toggle.toggleEl.setAttribute('aria-label', 'Use for File Explorer');
-				toggle.toggleEl.insertAdjacentElement(
-					'afterend',
-					createSpan({
-						cls: 'metadata-visuals-inline-toggle-label',
-						text: 'Use for File Explorer',
-					}),
-				);
-			})
-			.addToggle((toggle) => {
-				toggle
-					.setValue(this.plugin.settings.smartFolderFields.includes(field))
-					.onChange(async (value) => {
-						this.setSmartFolderFieldEnabled(field, value);
-						await this.plugin.saveSettings();
-					});
-				toggle.toggleEl.setAttribute('aria-label', 'Apply to enabled folders');
-				toggle.toggleEl.insertAdjacentElement(
-					'afterend',
-					createSpan({
-						cls: 'metadata-visuals-inline-toggle-label',
-						text: 'Apply to enabled folders',
-					}),
-				);
-			});
 
 		new Setting(actionsEl)
 			.addButton((button) => {
@@ -595,7 +597,6 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 				'textarea',
 				'a',
 				'.clickable-icon',
-				'.metadata-visuals-rule-group-controls',
 				'.metadata-visuals-rule-group-actions',
 			].join(', ')) !== null;
 	}
@@ -1011,29 +1012,6 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 	 */
 	private getAllowedValues(field: string): string[] {
 		return this.plugin.settings.allowedValues[field] ?? [];
-	}
-
-	/**
-	 * Updates which metadata fields drive enabled smart folders.
-	 *
-	 * Folder paths are still controlled from the File Explorer context menu.
-	 * This per-field setting answers whether this rule group should be used when
-	 * calculating inherited visuals for those enabled folders.
-	 */
-	private setSmartFolderFieldEnabled(field: string, enabled: boolean): void {
-		const smartFolderFields = this.plugin.settings.smartFolderFields;
-
-		if (enabled) {
-			if (!smartFolderFields.includes(field)) {
-				smartFolderFields.push(field);
-				smartFolderFields.sort((a, b) => a.localeCompare(b));
-			}
-
-			return;
-		}
-
-		this.plugin.settings.smartFolderFields = smartFolderFields
-			.filter((smartFolderField) => smartFolderField !== field);
 	}
 
 	/**

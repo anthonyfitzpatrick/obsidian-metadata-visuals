@@ -8,6 +8,11 @@ import type {
 } from 'obsidian';
 
 import { MetadataVisualRule } from '../types';
+import {
+	metadataRuleValueMatches,
+	normalizeMetadataRuleField,
+	normalizeMetadataRuleValue,
+} from './metadata-rule-values';
 
 const PROPERTY_COLOUR_CLASS = 'metadata-visuals-property-coloured';
 const REFRESH_DELAY_MS = 50;
@@ -174,7 +179,7 @@ export class MetadataPropertiesRenderer {
 	 * Finds visible property rows for one frontmatter field.
 	 */
 	private getPropertyElements(field: string): HTMLElement[] {
-		const normalizedField = this.normalizePropertyKey(field);
+		const normalizedField = normalizeMetadataRuleField(field);
 
 		return this.app.workspace.containerEl
 			.findAll('.metadata-property')
@@ -193,7 +198,7 @@ export class MetadataPropertiesRenderer {
 			const attributeValue = propertyEl.getAttr(attributeName);
 
 			if (attributeValue) {
-				return this.normalizePropertyKey(attributeValue);
+				return normalizeMetadataRuleField(attributeValue);
 			}
 		}
 
@@ -205,7 +210,7 @@ export class MetadataPropertiesRenderer {
 			'.metadata-property-label',
 		].join(', '));
 
-		return this.normalizePropertyKey(this.getElementValue(keyEl));
+		return normalizeMetadataRuleField(this.getElementValue(keyEl));
 	}
 
 	/**
@@ -312,23 +317,14 @@ export class MetadataPropertiesRenderer {
 			return false;
 		}
 
-		return this.normalizeStatusValue(String(actualValue)) === this.normalizeStatusValue(expectedValue);
+		return metadataRuleValueMatches(actualValue, expectedValue);
 	}
 
 	/**
 	 * Removes leading status emoji before matching display/property values.
 	 */
 	private normalizeStatusValue(value: string): string {
-		return value
-			.replace(/^[\s🔴🟠🟢🟡🔵🟣⚫⚪🟤]+/u, '')
-			.trim();
-	}
-
-	/**
-	 * Normalises property keys from DOM attributes or visible labels.
-	 */
-	private normalizePropertyKey(value: string): string {
-		return value.trim().toLowerCase();
+		return normalizeMetadataRuleValue(value);
 	}
 
 	/**

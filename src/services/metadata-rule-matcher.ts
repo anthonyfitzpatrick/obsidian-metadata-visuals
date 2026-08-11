@@ -1,6 +1,7 @@
 import type { App, CachedMetadata, TFile } from 'obsidian';
 
 import { MetadataVisualRule } from '../types';
+import { metadataRuleValueMatches } from './metadata-rule-values';
 
 /**
  * Matches markdown notes against the configured metadata visual rules.
@@ -58,7 +59,7 @@ export class MetadataRuleMatcher {
 			}
 
 			const actualValue: unknown = cache.frontmatter?.[field];
-			if (this.valueMatches(actualValue, expectedValue)) {
+			if (metadataRuleValueMatches(actualValue, expectedValue)) {
 				return rule;
 			}
 		}
@@ -66,46 +67,4 @@ export class MetadataRuleMatcher {
 		return null;
 	}
 
-	/**
-	 * Compares one frontmatter value with one rule value.
-	 *
-	 * Frontmatter values can be scalar values or arrays. Arrays match if any
-	 * element matches the rule. Scalar strings, numbers, and booleans are
-	 * converted to strings before comparison so a rule value can match common
-	 * YAML scalar forms without special cases.
-	 */
-	private valueMatches(actualValue: unknown, expectedValue: string): boolean {
-		if (Array.isArray(actualValue)) {
-			return actualValue.some((value) => this.valueMatches(value, expectedValue));
-		}
-
-		if (actualValue === null || actualValue === undefined) {
-			return false;
-		}
-
-		if (
-			typeof actualValue !== 'string'
-			&& typeof actualValue !== 'number'
-			&& typeof actualValue !== 'boolean'
-		) {
-			return false;
-		}
-
-		return this.normalizeStatusValue(String(actualValue)) === this.normalizeStatusValue(expectedValue);
-	}
-
-	/**
-	 * Normalises the values used for matching.
-	 *
-	 * Metadata Visuals originally allowed status emoji to live inside the raw
-	 * value, for example "🟢 Done". Current rules store raw values such as
-	 * "Done" and keep icon/colour choices in separate fields. Stripping only
-	 * leading status-colour emoji preserves compatibility with older notes while
-	 * still allowing ordinary text elsewhere in the value to remain meaningful.
-	 */
-	private normalizeStatusValue(value: string): string {
-		return value
-			.replace(/^[\s🔴🟠🟢🟡🔵🟣⚫⚪🟤]+/u, '')
-			.trim();
-	}
 }

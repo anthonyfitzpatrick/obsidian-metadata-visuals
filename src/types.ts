@@ -30,16 +30,16 @@ export interface MetadataVisualRule {
  * Persisted plugin settings.
  *
  * smartFolders stores folder paths enabled from the File Explorer context menu.
- * smartFolderFields stores metadata fields whose rule groups have "Apply to
- * enabled folders" turned on in settings. Both lists are needed: one answers
- * "which folders?" and the other answers "which metadata field should drive
- * inheritance for those folders?" allowedValues stores this plugin's own
- * per-field value vocabulary so Metadata Visuals does not depend on Metadata
- * Menu or on values already present in note frontmatter. fileExplorerField is
- * the one metadata field group allowed to control File Explorer icons/name
- * colour, while colourMetadata controls whether all matching rule groups colour
- * visible values in the note Properties panel. collapsedRuleGroups stores the
- * settings UI disclosure state by metadata field.
+ * smartFolderFields is retained only to migrate settings written by earlier
+ * versions. fileExplorerField is the one metadata field group allowed to control
+ * File Explorer icons/name colour, and colourEnabledFolders controls whether
+ * that selected field also colours enabled folders. allowedValues stores this
+ * plugin's own per-field value vocabulary so Metadata Visuals does not depend
+ * on Metadata Menu or on values already present in note frontmatter.
+ * colourMetadata controls whether all matching rule groups colour visible values
+ * in the note Properties panel, while colourBases applies those same property
+ * rules to supported native Bases table/card values. collapsedRuleGroups stores
+ * the settings UI disclosure state by metadata field.
  */
 export interface MetadataVisualsSettings {
 	rules: MetadataVisualRule[];
@@ -47,6 +47,8 @@ export interface MetadataVisualsSettings {
 	smartFolderFields: string[];
 	allowedValues: Record<string, string[]>;
 	colourMetadata: boolean;
+	colourBases: boolean;
+	colourEnabledFolders: boolean;
 	fileExplorerField: string;
 	collapsedRuleGroups: string[];
 }
@@ -60,6 +62,8 @@ export const DEFAULT_SETTINGS: MetadataVisualsSettings = {
 	smartFolderFields: [],
 	allowedValues: {},
 	colourMetadata: true,
+	colourBases: true,
+	colourEnabledFolders: false,
 	fileExplorerField: '',
 	collapsedRuleGroups: [],
 };

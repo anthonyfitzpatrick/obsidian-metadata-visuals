@@ -308,11 +308,10 @@ export class FileExplorerIconRenderer {
 	/**
 	 * Finds the first smart-folder-capable status rule group.
 	 *
-	 * Rules targeted only at notes cannot colour folders. The settings tab also
-	 * stores which fields have "Apply to enabled folders" turned on; only those
-	 * fields participate in smart folder inheritance. Values are normalised so
-	 * old rules containing emoji prefixes still satisfy the To Do/In Progress/
-	 * Done requirement.
+	 * Rules targeted only at notes cannot colour folders. The plugin supplies the
+	 * selected File Explorer field only when its global enabled-folders setting is
+	 * on. Values are normalised so old rules containing emoji prefixes still
+	 * satisfy the To Do/In Progress/Done requirement.
 	 */
 	private getEditingStatusRules(): {
 		field: string;

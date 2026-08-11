@@ -12,6 +12,7 @@ import {
 import type { MenuItem } from 'obsidian';
 
 import { FileExplorerIconRenderer } from './services/file-explorer-icon-renderer';
+import { BasesPropertiesRenderer } from './integrations/bases/bases-properties-renderer';
 import { MetadataPropertiesRenderer } from './services/metadata-properties-renderer';
 import { MetadataRuleMatcher } from './services/metadata-rule-matcher';
 import { MetadataVisualsSettingsTab } from './settings-tab';
@@ -41,6 +42,7 @@ export default class MetadataVisualsPlugin extends Plugin {
 	private matcher!: MetadataRuleMatcher;
 	private explorerIcons!: FileExplorerIconRenderer;
 	private metadataProperties!: MetadataPropertiesRenderer;
+	private basesProperties!: BasesPropertiesRenderer;
 	private metadataMenuSyncInProgress = false;
 
 	/**
@@ -62,12 +64,17 @@ export default class MetadataVisualsPlugin extends Plugin {
 			this.matcher,
 			() => this.getFileExplorerRules(),
 			() => this.settings.smartFolders,
-			() => this.settings.smartFolderFields,
+			() => this.getEnabledSmartFolderFields(),
 		);
 		this.metadataProperties = new MetadataPropertiesRenderer(
 			this.app,
 			() => this.settings.rules,
 			() => this.settings.colourMetadata,
+		);
+		this.basesProperties = new BasesPropertiesRenderer(
+			this.app,
+			() => this.settings.rules,
+			() => this.settings.colourBases,
 		);
 
 		// Metadata Menu stores Select-field choices outside Obsidian's metadata
@@ -85,6 +92,7 @@ export default class MetadataVisualsPlugin extends Plugin {
 				this.refreshFile(file);
 				this.explorerIcons.scheduleRefreshAll();
 				this.metadataProperties.scheduleRefresh();
+				this.basesProperties.refresh();
 			}),
 		);
 
@@ -136,6 +144,7 @@ export default class MetadataVisualsPlugin extends Plugin {
 			this.app.workspace.on('layout-change', () => {
 				this.explorerIcons.scheduleRefreshAll();
 				this.metadataProperties.scheduleRefresh();
+				this.basesProperties.refresh();
 			}),
 		);
 
@@ -148,8 +157,10 @@ export default class MetadataVisualsPlugin extends Plugin {
 		this.app.workspace.onLayoutReady(() => {
 			this.explorerIcons.start();
 			this.metadataProperties.start();
+			this.basesProperties.start();
 			this.explorerIcons.scheduleRefreshAll();
 			this.metadataProperties.scheduleRefresh();
+			this.basesProperties.refresh();
 		});
 	}
 
@@ -161,6 +172,7 @@ export default class MetadataVisualsPlugin extends Plugin {
 	onunload(): void {
 		this.explorerIcons?.clearAll();
 		this.metadataProperties?.stop();
+		this.basesProperties?.stop();
 	}
 
 	/**
@@ -183,6 +195,8 @@ export default class MetadataVisualsPlugin extends Plugin {
 			smartFolderFields: savedSettings.smartFolderFields,
 			allowedValues: savedSettings.allowedValues,
 			colourMetadata: savedSettings.colourMetadata,
+			colourBases: savedSettings.colourBases,
+			colourEnabledFolders: savedSettings.colourEnabledFolders,
 			fileExplorerField: savedSettings.fileExplorerField,
 			collapsedRuleGroups: savedSettings.collapsedRuleGroups,
 		};
@@ -204,6 +218,7 @@ export default class MetadataVisualsPlugin extends Plugin {
 		await this.saveData(this.settings);
 		this.explorerIcons.scheduleRefreshAll();
 		this.metadataProperties.scheduleRefresh();
+		this.basesProperties.syncEnabledState();
 	}
 
 	/**
@@ -218,6 +233,13 @@ export default class MetadataVisualsPlugin extends Plugin {
 		this.ensureFileExplorerField();
 
 		return this.settings.rules.filter((rule) => rule.field === this.settings.fileExplorerField);
+	}
+
+	/** Returns the selected File Explorer field when folder inheritance is enabled. */
+	private getEnabledSmartFolderFields(): string[] {
+		const field = this.settings.fileExplorerField;
+
+		return this.settings.colourEnabledFolders && field ? [field] : [];
 	}
 
 	/**
@@ -281,9 +303,10 @@ export default class MetadataVisualsPlugin extends Plugin {
 	 * normalises old emoji-prefixed status defaults such as "🔴 To Do" into
 	 * "To Do", and supplies default values for fields added after earlier releases:
 	 * colourFilename defaults to true, showIcon defaults to true, and target
-	 * defaults to "both". Smart folder field enablement and allowed value lists are preserved
-	 * when present, but never created automatically. The single File Explorer field and metadata
-	 * property-colouring toggle are migrated here as settings-level choices
+	 * defaults to "both". Smart-folder paths, legacy smart-folder field entries,
+	 * and allowed value lists are preserved when present, but never created
+	 * automatically. The File Explorer field, global folder enablement, and
+	 * property-colouring toggles are migrated here as settings-level choices
 	 * because they control how existing rules are interpreted rather than the
 	 * rule rows themselves.
 	 */
@@ -295,6 +318,8 @@ export default class MetadataVisualsPlugin extends Plugin {
 				smartFolderFields: [],
 				allowedValues: {},
 				colourMetadata: true,
+				colourBases: true,
+				colourEnabledFolders: false,
 				fileExplorerField: '',
 				collapsedRuleGroups: [],
 			};
@@ -314,19 +339,28 @@ export default class MetadataVisualsPlugin extends Plugin {
 				target: this.parseRuleTarget(rule.target),
 			}));
 
+		const smartFolderFields = Array.isArray(data.smartFolderFields)
+			? data.smartFolderFields.filter((field): field is string => typeof field === 'string')
+			: [];
+		const fileExplorerField = this.parseFileExplorerField(data.fileExplorerField, rules);
+
 		return {
 			rules,
 			smartFolders: Array.isArray(data.smartFolders)
 				? data.smartFolders.filter((path): path is string => typeof path === 'string')
 				: [],
-			smartFolderFields: Array.isArray(data.smartFolderFields)
-				? data.smartFolderFields.filter((field): field is string => typeof field === 'string')
-				: [],
+			smartFolderFields,
 			allowedValues: this.parseAllowedValues(data.allowedValues),
 			colourMetadata: typeof data.colourMetadata === 'boolean'
 				? data.colourMetadata
 				: true,
-			fileExplorerField: this.parseFileExplorerField(data.fileExplorerField, rules),
+			colourBases: typeof data.colourBases === 'boolean'
+				? data.colourBases
+				: true,
+			colourEnabledFolders: typeof data.colourEnabledFolders === 'boolean'
+				? data.colourEnabledFolders
+				: smartFolderFields.includes(fileExplorerField),
+			fileExplorerField,
 			collapsedRuleGroups: Array.isArray(data.collapsedRuleGroups)
 				? data.collapsedRuleGroups.filter((field): field is string => typeof field === 'string')
 				: [],
@@ -509,8 +543,9 @@ export default class MetadataVisualsPlugin extends Plugin {
 	 * Adds the folder-specific smart folder toggle action.
 	 *
 	 * The folder path remains stored internally in settings.smartFolders. The
-	 * settings UI controls which metadata fields participate in inheritance,
-	 * while this context-menu action controls which folder paths are enabled.
+	 * global settings control whether the selected File Explorer field participates
+	 * in inheritance, while this context-menu action controls which folder paths
+	 * are enabled.
 	 */
 	private addSmartFolderAction(
 		menu: Menu,
@@ -901,9 +936,8 @@ export default class MetadataVisualsPlugin extends Plugin {
 	/**
 	 * Enables smart folder inheritance for a folder path.
 	 *
-	 * This only stores the path. The active metadata fields are controlled by
-	 * settings.smartFolderFields, and the renderer combines both settings when
-	 * deciding whether a folder should receive inherited visuals.
+	 * This only stores the path. The selected File Explorer field and the global
+	 * enabled-folders setting determine whether it receives inherited visuals.
 	 */
 	addSmartFolder(path: string): void {
 		if (!this.settings.smartFolders.includes(path)) {
