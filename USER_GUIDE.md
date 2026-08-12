@@ -59,15 +59,11 @@ Open **Settings → Metadata Visuals**. The global settings are at the top, foll
 
 ### Screenshot 01 — Main Metadata Visuals settings overview
 
-> **Screenshot location**
->
-> Suggested file: `assets/User Guide Images/metadata-visuals-01-settings-overview.png`.
->
-> Capture the complete Metadata Visuals settings page. It must show **Colour note metadata**, **Colour properties in Bases**, **File Explorer field**, **Colour enabled folders**, the Rules creation area, and one expanded rule group. Do not obscure controls with a dropdown, colour picker, modal, tooltip, or context menu.
+![Metadata Visuals settings showing global display settings, Rules, and expanded label groups](assets/User%20Guide%20Images/metadata-visuals-01-settings-overview.png)
 
-**Suggested caption:** _The global display settings choose where existing rules are shown; rule groups define what each field/value looks like._
+**Caption:** _Global display settings choose where existing rules appear; expanded groups show the labels that define each field/value visual._
 
-**What this screenshot shows:** New users can orient themselves before editing a rule. It makes clear that destination choices are global settings, while labels live inside field-specific groups.
+**What this screenshot shows:** The four global settings are visible above the Rules area. The expanded `status` and `stage` groups also show the label count, editable rule rows, and the group-local **Add label** action.
 
 ### 2.3 Initial setup
 
