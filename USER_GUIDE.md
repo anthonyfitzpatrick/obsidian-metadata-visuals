@@ -99,25 +99,13 @@ The row controls do not create a second Bases rule model. Bases reuses the same 
 
 **What this screenshot shows:** The field selector and **Add rule** button remain the entry point for a new group. The screenshot is intentionally focused on those controls; the current global settings above the Rules area are documented in Screenshot 01.
 
-### Screenshot 03 — Expanded rule group
+### Screenshot 03 — Expanded rule group and label controls
 
 ![Expanded status rule group with three labels, editable rows, Delete rule, and Add label](assets/User%20Guide%20Images/metadata-visuals-03-expanded-rule-group.png)
 
 **Caption:** _An expanded group keeps all labels for one field together._
 
-**What this screenshot shows:** The `status` header shows its three-label count above editable rows for Complete, Review, and Draft. **Delete rule** removes the whole field group, while the group-local **Add label** button adds one new value row only to `status`.
-
-### Screenshot 04 — Rule row controls
-
-> **Screenshot location**
->
-> Suggested file: `assets/User Guide Images/metadata-visuals-04-rule-row-controls.png`.
->
-> Capture a readable close view of one rule row showing Value, Shape, Colour, Icon, Name, Target, Preview, and Del. Include the drag handle. Do not leave a colour picker open over neighbouring controls.
-
-**Suggested caption:** _Each label combines its matched value with the visual choices used wherever that rule is supported._
-
-**What this screenshot shows:** It distinguishes the editable match value from the File Explorer controls and the preview.
+**What this screenshot shows:** The `status` header shows its three-label count above editable rows for Complete, Review, and Draft. Each row is one metadata value/label. Use **Drag** to reorder labels, **Value** to set the frontmatter value that is matched, **Shape** to choose the File Explorer icon shape, and **Colour** to select the rule’s visual colour. **Icon** controls whether the File Explorer icon is shown, while **Name** controls whether the File Explorer note/folder name is coloured or left native. **Target** limits File Explorer/folder behaviour to Notes, Folders, or Both; **Preview** combines the current shape, colour, icon, and name choices; and **Del** removes only that label. **Delete rule** removes the entire field group, whereas the group-local **Add label** button appends one new value row only to `status`.
 
 ## 4. Creating and maintaining rules
 
@@ -134,11 +122,11 @@ Choose a known field in the top-level selector and select **Add rule**. Metadata
 
 For example, if `status` has Complete and Review, expand it, select **Add label**, enter `Draft`, and configure its colour. The count immediately changes from `2 labels` to `3 labels`. A new blank label is safe: it does not match empty or missing metadata until you enter a non-empty value.
 
-### Screenshot 05 — Add label workflow
+### Screenshot 04 — Add label workflow
 
 > **Screenshot location**
 >
-> Suggested file: `assets/User Guide Images/metadata-visuals-05-add-label-workflow.png`.
+> Suggested file: `assets/User Guide Images/metadata-visuals-04-add-label-workflow.png`.
 >
 > Capture a before/after comparison of an expanded group changing from two labels to three, with the new `Draft` row visible and editable. Show **Add label** in the before state or as an inset. Do not obscure the Value field or label count.
 
@@ -180,7 +168,7 @@ With **Colour note metadata** enabled, Metadata Visuals matches the Property’s
 
 Leading status emoji are ignored for matching. For compatibility, `To Do` and `🔴 To Do` are treated as the same value. The stored metadata is not rewritten merely for colouring.
 
-### Screenshot 06 — Normal note Properties colouring
+### Screenshot 05 — Normal note Properties colouring
 
 ![Normal Obsidian Properties with coloured Metadata Visuals values for Country, Editing Status, and Importance](assets/User%20Guide%20Images/screenshot-08-properties-colouring.png)
 
@@ -198,7 +186,7 @@ Changing frontmatter, a rule value, or a rule colour refreshes visible Propertie
 
 Choose the group in **File Explorer field**. For a matching markdown note, the rule can show its Shape as an icon and colour the note name according to the row’s **Icon** and **Name** controls. Only rules from that selected field are used here; Properties and Bases can still use all groups.
 
-### Screenshot 07 — File Explorer colouring and folder controls
+### Screenshot 06 — File Explorer colouring and folder controls
 
 ![File Explorer notes and folder coloured with Metadata Visuals icons and names](assets/User%20Guide%20Images/screenshot-09-smart-folder-inheritance.png)
 
@@ -226,11 +214,11 @@ Turn on **Colour properties in Bases** to extend existing rules into native Base
 
 Native Table view is supported for compatible `note.<field>` properties. Colours survive normal sorting, filtering, live metadata/rule updates, and large/virtualised Bases. Embedded Tables use the same rules.
 
-### Screenshot 08 — Bases Table view
+### Screenshot 07 — Bases Table
 
 > **Screenshot location**
 >
-> Suggested file: `assets/User Guide Images/metadata-visuals-08-bases-table.png`.
+> Suggested file: `assets/User Guide Images/metadata-visuals-07-bases-table.png`.
 >
 > Capture a native Base in Table view with Status, Stage, and publication-state columns. A Draft row must visibly show Status / Draft red, Stage / Draft blue, and publication-state / Draft purple. Include headers and toolbar. Do not crop the field names or cover cells with menus.
 
@@ -242,11 +230,11 @@ Native Table view is supported for compatible `note.<field>` properties. Colours
 
 Native Card view is supported. Property labels remain native; only compatible value text receives the configured colour. Cards retain their native background, spacing, title, and controls. Scrolling/recycled cards re-evaluate their current field and value.
 
-### Screenshot 09 — Bases Card view
+### Screenshot 08 — Bases Card
 
 > **Screenshot location**
 >
-> Suggested file: `assets/User Guide Images/metadata-visuals-09-bases-card.png`.
+> Suggested file: `assets/User Guide Images/metadata-visuals-08-bases-card.png`.
 >
 > Capture Cards showing Complete Status green, Draft Status red, Draft Stage blue, Draft publication-state purple, and Review Status orange. Ensure the labels remain native. Do not show a card editor, hover controls, or open menu.
 
@@ -258,11 +246,11 @@ Native Card view is supported. Property labels remain native; only compatible va
 
 Standard Obsidian Base embeds, such as `![[Example.base]]`, are supported in Reading view when they use Table or Card view. Multiple visible Base instances are supported and each refreshes independently as it renders, scrolls, filters, or changes view.
 
-### Screenshot 10 — Embedded Base
+### Screenshot 09 — Embedded Base
 
 > **Screenshot location**
 >
-> Suggested file: `assets/User Guide Images/metadata-visuals-10-embedded-base.png`.
+> Suggested file: `assets/User Guide Images/metadata-visuals-09-embedded-base.png`.
 >
 > Capture a Markdown note in Reading view containing an embedded Base in Card or Table view with coloured values. Show enough surrounding note context to prove it is embedded. Do not use Source mode or obscure cards with the embed menu.
 
@@ -270,11 +258,11 @@ Standard Obsidian Base embeds, such as `![[Example.base]]`, are supported in Rea
 
 **What this screenshot shows:** An embedded Base is still a native Base surface, not a separate rule destination.
 
-### Screenshot 11 — Bases global toggle
+### Screenshot 10 — Bases toggle
 
 > **Screenshot location**
 >
-> Suggested file: `assets/User Guide Images/metadata-visuals-11-bases-toggle.png`.
+> Suggested file: `assets/User Guide Images/metadata-visuals-10-bases-toggle.png`.
 >
 > Capture **Colour properties in Bases** in the global settings, preferably with a supported Base visible beside or below the settings if practical. Make the toggle state clear. Do not obscure the label with a tooltip.
 
@@ -290,11 +278,11 @@ Sorting, filtering, and virtualised rendering do not change what a rule means. V
 
 Native Bases **List view is intentionally unsupported**. Obsidian does not expose reliable property identity for each rendered List value, so Metadata Visuals leaves List values native rather than risk treating every `Draft` as a Status value.
 
-### Screenshot 12 — List view limitation
+### Screenshot 11 — List limitation
 
 > **Screenshot location**
 >
-> Suggested file: `assets/User Guide Images/metadata-visuals-12-list-view-limitation.png`.
+> Suggested file: `assets/User Guide Images/metadata-visuals-11-list-view-limitation.png`.
 >
 > Capture a native Bases List view containing values that would be coloured in Table/Card, shown intentionally in their native colours. Include a small annotation or nearby text identifying this as the List-view limitation. Do not present it as an error dialog or plugin failure.
 
@@ -302,11 +290,11 @@ Native Bases **List view is intentionally unsupported**. Obsidian does not expos
 
 **What this screenshot shows:** This is an intentional correctness safeguard, not a broken toggle.
 
-### Screenshot 13 — Sorting and filtering in a Base
+### Screenshot 12 — Bases sorting/filtering
 
 > **Screenshot location**
 >
-> Suggested file: `assets/User Guide Images/metadata-visuals-13-bases-sorting-filtering.png`.
+> Suggested file: `assets/User Guide Images/metadata-visuals-12-bases-sorting-filtering.png`.
 >
 > Capture a supported Base with its Sort or Filter interface visible and several correctly coloured values still visible. Keep property headers or card labels in frame. Do not cover every coloured value with the open menu.
 
@@ -314,11 +302,11 @@ Native Bases **List view is intentionally unsupported**. Obsidian does not expos
 
 **What this screenshot shows:** Colours follow the rendered property values after Base interactions, not their original screen positions.
 
-### Screenshot 14 — Multiple Bases or large Base
+### Screenshot 13 — Multiple/large Bases
 
 > **Screenshot location**
 >
-> Suggested file: `assets/User Guide Images/metadata-visuals-14-multiple-or-large-bases.png`.
+> Suggested file: `assets/User Guide Images/metadata-visuals-13-multiple-or-large-bases.png`.
 >
 > Capture either two visible supported Bases at once or a large Table/Card Base with many coloured results. Make the Base view type visible. Do not include List view or unrelated panes that hide the evidence.
 
@@ -414,11 +402,11 @@ Use the settings footer or these project links:
 
 Include your Obsidian version, plugin version, the affected surface (Properties, File Explorer, Table, Card, or embedded Base), the field/value rule, and screenshots where possible. Do not include private note paths unless they are essential.
 
-### Screenshot 15 — Plugin information/footer
+### Screenshot 14 — Settings footer
 
 > **Screenshot location**
 >
-> Suggested file: `assets/User Guide Images/metadata-visuals-15-plugin-info.png`.
+> Suggested file: `assets/User Guide Images/metadata-visuals-14-plugin-info.png`.
 >
 > Capture the Metadata Visuals footer/info card with the visible bug-report, feature-request, author/project, and support links. Do not show a browser window, account data, or unrelated settings panes.
 
