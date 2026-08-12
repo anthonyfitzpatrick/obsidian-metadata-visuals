@@ -9,21 +9,24 @@ export interface BasesPropertyTarget {
 	valueEl: HTMLElement;
 }
 
+const TABLE_PROPERTY_CONTAINER_SELECTOR = '.bases-td[data-property]';
+const CARD_PROPERTY_CONTAINER_SELECTOR = '.bases-cards-property[data-property]';
 const PROPERTY_CONTAINER_SELECTOR = [
-	'.bases-td[data-property]',
-	'.bases-cards-property[data-property]',
+	TABLE_PROPERTY_CONTAINER_SELECTOR,
+	CARD_PROPERTY_CONTAINER_SELECTOR,
 ].join(', ');
-const METADATA_VALUE_SELECTOR = '.bases-metadata-value.metadata-property-value';
+const TABLE_METADATA_VALUE_SELECTOR = '.bases-metadata-value.metadata-property-value';
+const CARD_RENDERED_VALUE_SELECTOR = '.bases-cards-line.bases-rendered-value';
 
 /**
  * Isolates the native Bases DOM contract used by Metadata Visuals.
  *
- * The public Bases API does not expose the built-in view's cells. In Obsidian
- * 1.12.7, native table and card property containers expose the full property
- * ID in data-property and render note values below
- * .bases-metadata-value.metadata-property-value. This adapter deliberately
- * knows no list-view selectors: list items do not expose a reliable property
- * ID and must remain untouched.
+ * The public Bases API does not expose the built-in view's cells. Native table
+ * and card property containers expose the full property ID in
+ * data-property, but their value widgets are view-specific. Tables use the
+ * native metadata-property-value widget; Cards use a bases-rendered-value
+ * line. This adapter deliberately knows no list-view selectors: list items do
+ * not expose a reliable property ID and must remain untouched.
  */
 export class BasesDomAdapter {
 	/** Finds supported table/card property containers below one DOM root. */
@@ -73,9 +76,12 @@ export class BasesDomAdapter {
 			: null;
 	}
 
-	/** Locates exactly one native note-property value widget below the container. */
+	/** Locates the one native value widget supported for the container's view. */
 	private getValueRoot(container: HTMLElement): HTMLElement | null {
-		const valueRoots = Array.from(container.querySelectorAll<HTMLElement>(METADATA_VALUE_SELECTOR));
+		const selector = container.matches(CARD_PROPERTY_CONTAINER_SELECTOR)
+			? CARD_RENDERED_VALUE_SELECTOR
+			: TABLE_METADATA_VALUE_SELECTOR;
+		const valueRoots = Array.from(container.querySelectorAll<HTMLElement>(selector));
 
 		return valueRoots.length === 1 ? valueRoots[0] ?? null : null;
 	}
@@ -114,6 +120,12 @@ export class BasesDomAdapter {
 
 		if (valueRoot.childElementCount === 0) {
 			return valueRoot;
+		}
+
+		const linkTextElements = Array.from(valueRoot.querySelectorAll<HTMLElement>('.data-link-text'));
+		const linkText = linkTextElements.length === 1 ? linkTextElements[0] : null;
+		if (linkText && linkText.textContent?.trim() === text) {
+			return linkText;
 		}
 
 		if (valueRoot.childElementCount !== 1) {

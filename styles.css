@@ -342,6 +342,11 @@
 	width: 100%;
 }
 
+.metadata-visuals-add-label-action {
+	display: flex;
+	margin-top: 0.45rem;
+}
+
 .metadata-visuals-rule-table-header,
 .metadata-visuals-rule-table-row {
 	display: grid;
