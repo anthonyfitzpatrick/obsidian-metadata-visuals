@@ -179,22 +179,23 @@ export class BasesPropertiesRenderer {
 
 	private applyColour(element: HTMLElement, color: string): void {
 		const existingStyle = this.appliedStyles.get(element);
-		if (existingStyle && existingStyle.appliedColor === color && element.hasClass(BASES_COLOUR_CLASS)) {
-			return;
-		}
 
 		if (!existingStyle) {
 			this.appliedStyles.set(element, {
-				appliedColor: color,
+				appliedColor: '',
 				previousColor: element.style.color,
 			});
 			this.styledElements.add(element);
-		} else {
-			existingStyle.appliedColor = color;
 		}
 
 		element.addClass(BASES_COLOUR_CLASS);
 		element.style.color = color;
+		const appliedStyle = this.appliedStyles.get(element);
+		if (appliedStyle) {
+			// CSSOM serializes colours (for example, hex to rgb). Retain that exact
+			// value so ownership checks remain valid when a virtualized element is reused.
+			appliedStyle.appliedColor = element.style.color;
+		}
 	}
 
 	private clearWithin(root: HTMLElement): void {

@@ -70,6 +70,7 @@ interface FieldSelector {
  */
 export class MetadataVisualsSettingsTab extends PluginSettingTab {
 	private hasAttemptedInitialFieldImport = false;
+	private pendingValueFocusRuleId: string | null = null;
 
 	constructor(
 		app: App,
@@ -546,6 +547,27 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 		for (const [index, rule] of rules.entries()) {
 			this.renderRule(tableEl, rule, rules, index);
 		}
+
+		const addLabelActionEl = groupEl.createDiv('metadata-visuals-add-label-action');
+		new ButtonComponent(addLabelActionEl)
+			.setButtonText('Add label')
+			.onClick(async () => {
+				const newRule = this.createRuleForField(field);
+				const lastRule = rules[rules.length - 1];
+				const lastRuleIndex = lastRule
+					? this.plugin.settings.rules.indexOf(lastRule)
+					: -1;
+
+				if (lastRuleIndex >= 0) {
+					this.plugin.settings.rules.splice(lastRuleIndex + 1, 0, newRule);
+				} else {
+					this.plugin.settings.rules.push(newRule);
+				}
+
+				this.pendingValueFocusRuleId = newRule.id;
+				await this.plugin.saveSettings();
+				this.refreshSettings();
+			});
 	}
 
 	/**
@@ -644,11 +666,22 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 		this.configureDragHandle(rowEl, dragEl, rules, index);
 		this.updatePreview(previewIconEl, previewTextEl, rule);
 
-		valueEl.createSpan({
-			cls: 'metadata-visuals-value-text',
-			text: rule.value || 'New label',
-		});
-		this.updatePreview(previewIconEl, previewTextEl, rule);
+		const valueInput = new TextComponent(valueEl);
+
+		valueInput.inputEl.setAttribute('aria-label', 'Value');
+		valueInput
+			.setValue(rule.value)
+			.setPlaceholder('New label')
+			.onChange(async (value) => {
+				rule.value = value;
+				this.updatePreview(previewIconEl, previewTextEl, rule);
+				await this.plugin.saveSettings();
+			});
+
+		if (this.pendingValueFocusRuleId === rule.id) {
+			this.pendingValueFocusRuleId = null;
+			window.setTimeout(() => valueInput.inputEl.focus(), 0);
+		}
 
 		const iconDropdown = new DropdownComponent(iconEl);
 
@@ -931,11 +964,11 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 	/**
 	 * Creates a complete rule group from every known value for a field.
 	 *
-	 * Rule rows are no longer manually added inside a group. A group is born
-	 * from the field's available value list, which is why Add rule performs an
-	 * import refresh before calling this method. The optional existingRules
-	 * argument is retained for migration/rebuild scenarios where visual row
-	 * configuration should be copied by matching normalised values.
+	 * A group is initially populated from the field's available value list, which
+	 * is why Add rule performs an import refresh before calling this method.
+	 * Additional manual rows are created with createRuleForField(). The optional
+	 * existingRules argument is retained for migration/rebuild scenarios where
+	 * visual row configuration should be copied by matching normalised values.
 	 */
 	private createRulesForFieldValues(
 		field: string,

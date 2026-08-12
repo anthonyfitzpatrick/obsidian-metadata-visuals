@@ -4,505 +4,457 @@
 
 # Metadata Visuals User Guide
 
-This guide explains how to use Metadata Visuals in Obsidian after the plugin is installed and enabled.
+Metadata Visuals turns frontmatter properties into consistent visual labels while keeping the stored metadata clean. One rule can colour a value in normal note Properties, the File Explorer, enabled folders, and compatible native Obsidian Bases views.
 
-Metadata Visuals turns frontmatter metadata into visual cues. A note can keep clean metadata such as:
+This guide is the detailed companion to the [README](README.md). Screenshot locations are deliberately specified rather than populated with stale captures. Capture the suggested files in the existing `assets/User Guide Images/` directory when the current UI is ready to be documented.
+
+## 1. Introduction
+
+### 1.1 What Metadata Visuals does
+
+Create a rule for a field and value—for example, `status` / `Draft`—then choose its colour and File Explorer presentation. The same rule can colour compatible Property and Bases values without changing the note’s frontmatter.
 
 ```yaml
----
-Editing Status: To Do
-Editing Stage: Published
-Importance: Critical
----
+status: Draft
+stage: Draft
+publication-state: Draft
 ```
 
-The plugin then displays configured colours and icons in the File Explorer, in folder rows, and in the visible note Properties panel. It can also bulk-update frontmatter values from the File Explorer context menu.
+These are separate property/value pairs. They may legitimately have different rules and colours: Status / Draft red, Stage / Draft blue, and publication-state / Draft purple.
 
-<p align="center">
-  <img src="screenshots/metadata-visuals-overview.png" alt="Obsidian showing Metadata Visuals File Explorer icons, coloured note names, and coloured Properties values." width="960">
-</p>
+### 1.2 Terminology
 
-## Installation
-
-For a manual test install, place these files in your vault plugin folder:
-
-```text
-<vault>/.obsidian/plugins/metadata-visuals/manifest.json
-<vault>/.obsidian/plugins/metadata-visuals/main.js
-<vault>/.obsidian/plugins/metadata-visuals/styles.css
-```
-
-Then open Obsidian Settings -> Community plugins, reload plugins if needed, and enable Metadata Visuals. The About logo is bundled into `main.js`, so no extra image files are required at runtime.
-
-The plugin does not require Metadata Menu, Dataview, Iconize, Templater, internet access, or any runtime `node_modules` folder. Imported field definitions are retained in Metadata Visuals' own settings; when Metadata Menu is installed, its Select choices are also synchronized locally in the background.
-
-## Core Concepts
-
-### Metadata Field
-
-A metadata field is the frontmatter property name, such as:
-
-- `Editing Status`
-- `Editing Stage`
-- `Importance`
-- `Type`
-
-### Metadata Value
-
-A metadata value is the content stored in that field, such as:
-
-- `To Do`
-- `In Progress`
-- `Done`
-- `Published`
-- `Critical`
-
-### Rule Group
-
-A rule group belongs to one metadata field. For example, an `Editing Status` group can contain rows for `To Do`, `In Progress`, and `Done`.
-
-Each row controls how one value looks:
-
-- icon shape
-- icon colour
-- whether the File Explorer icon is shown
-- whether the note or folder name is coloured
-- whether the row applies to notes, folders, or both
-
-### File Explorer Rule Group
-
-Only one rule group can control File Explorer note and folder visuals at a time. This prevents one note from receiving competing icons or filename colours from several metadata fields.
-
-The selected group is marked with `Use for File Explorer`.
-
-Metadata/property colouring is different: it can use all matching rule groups.
-
-### Known Values
-
-Metadata Visuals creates table rows from known values for a metadata field.
-
-Known values can come from:
-
-- imported field definitions copied into Metadata Visuals' own settings;
-- values already found in note frontmatter;
-
-When both imported values and used values exist, Metadata Visuals merges them, removes duplicates, normalises old emoji-prefixed values, and sorts common workflow values as `To Do`, `In Progress`, `Done` before sorting the remaining values alphabetically.
-
-## First Setup
-
-1. Open Obsidian Settings.
-2. Open Metadata Visuals.
-3. In the Rules header, choose a metadata field from the `Select` field.
-4. Click `Add rule`.
-5. Review the generated rows.
-6. Choose the shape, colour, icon/name toggles, and target for each value.
-
-Metadata Visuals creates rows from available values for the selected field. It can use values already found in your notes and values imported from known field-definition sources. You do not need to run a separate import step before adding a rule group; Metadata Visuals imports known definitions automatically in the background before creating the rows.
-
-<p align="center">
-  <img src="screenshots/settings-add-rule.png" alt="Metadata Visuals settings showing the compact Rules header with Colour note metadata, field selector, and Add rule button." width="760">
-</p>
-
-## Example Editing Status Rules
-
-Metadata Visuals does not create any rules automatically. If you want an Editing Status workflow, create an `Editing Status` rule group explicitly. A common setup is:
-
-| Field | Value | Shape | Colour | Icon | Name | Target |
-| --- | --- | --- | --- | --- | --- | --- |
-| Editing Status | To Do | circle | red | on | on | both |
-| Editing Status | In Progress | circle | orange | on | on | both |
-| Editing Status | Done | circle | green | on | on | both |
-
-These example rows store clean metadata values. Emoji are not stored in the rule value.
-
-Older notes that contain values such as `🔴 To Do`, `🟠 In Progress`, or `🟢 Done` still match because Metadata Visuals normalises leading status emoji before comparing values.
-
-<p align="center">
-  <img src="screenshots/default-editing-status-rules.png" alt="Metadata Visuals Editing Status rule group with To Do, In Progress, and Done rows." width="760">
-</p>
-
-## The Rules Header
-
-The top Rules area contains:
-
-- `Colour note metadata`: turns Properties panel colouring on or off.
-- `Select`: chooses a metadata field for a new rule group.
-- `Add rule`: creates a rule group for the selected field.
-
-The field selector starts blank. `Add rule` remains disabled until a real field is selected.
-
-When you click `Add rule`, Metadata Visuals first tries to import known field definitions in the background. If no definitions are found, it uses values already found in note frontmatter. If both imported values and used values exist, it includes both.
-
-<p align="center">
-  <img src="screenshots/add-rule-field-selector.png" alt="Metadata Visuals Add rule field selector showing available metadata fields." width="760">
-</p>
-
-## Rule Group Header
-
-Each rule group header shows:
-
-- collapse/expand chevron
-- metadata field name
-- label count
-- `Use for File Explorer`
-- `Apply to enabled folders`
-- `Delete rule`
-
-Click the header to collapse or expand the group. Collapsed state is saved and restored after restart.
-
-The metadata field name is read-only. Field selection happens only when creating a new rule group.
-
-There is no manual `Add row` or `Add missing rows` control. A group is generated from the available values for its field. If you need additional visual-rule rows, add or import the missing values and recreate the group. Newly added Metadata Menu Select choices are still available for bulk updates immediately after synchronization, even without a visual-rule row.
-
-<p align="center">
-  <img src="screenshots/collapsed-rule-group.png" alt="Collapsed Metadata Visuals Editing Status rule group header with toggles and Delete rule button." width="760">
-</p>
-
-## Rule Table Columns
-
-| Column | Meaning |
+| Term | Meaning |
 | --- | --- |
-| Drag | Drag handle for reordering rows inside the group. |
-| Value | Read-only metadata value. |
-| Shape | Icon shape shown in the File Explorer when icons are enabled. |
-| Colour | Rule colour. |
-| Icon | Whether to show the File Explorer icon. |
-| Name | Whether to colour the note or folder name. |
-| Target | Whether the rule applies to notes, folders, or both. |
-| Preview | Preview of the icon/name effect. |
-| Del | Delete this row. |
+| **Field** | A frontmatter property name, such as `status` or `Editing Stage`. |
+| **Value** | The content stored in a field, such as `Draft` or `Complete`. |
+| **Rule group** | All visual labels for one field. |
+| **Label** | One value row inside a rule group. |
+| **Rule** | The saved visual configuration for one field/value label. |
+| **Target** | Whether a rule can apply to notes, folders, or both for File Explorer/folder behaviour. |
 
-Rows are generated from known values for the field. You do not manually type values into the table.
+### 1.3 Supported Obsidian surfaces
 
-The Value column is read-only by design. This keeps visual configuration separate from the vocabulary used in your frontmatter. Delete a row if you do not want that value to create a visual label.
+| Surface | Support |
+| --- | --- |
+| Normal note Properties | Supported |
+| File Explorer notes | Supported through the selected File Explorer field |
+| Enabled folders | Supported when enabled globally and from the folder context menu |
+| Native Bases Table | Supported |
+| Native Bases Card | Supported |
+| Embedded Bases Table/Card | Supported |
+| Native Bases List | Intentionally unsupported |
 
-Drag rows by the handle to change their order. The order is saved in plugin settings and restored after restart. Preview text wraps for long values so the table stays readable inside the settings pane.
+## 2. Installation and first launch
 
-<p align="center">
-  <img src="screenshots/rule-table-expanded.png" alt="Expanded Metadata Visuals rule table showing drag handles, values, shape controls, colours, toggles, targets, previews, and delete buttons." width="760">
-</p>
+### 2.1 Installation
 
-## File Explorer Labels
+Install Metadata Visuals from **Settings → Community plugins** when available, or manually place `manifest.json`, `main.js`, and `styles.css` in `<vault>/.obsidian/plugins/metadata-visuals/`. Enable the plugin in Community plugins.
 
-To colour notes in the File Explorer:
+Metadata Visuals works without Metadata Menu, Dataview, Templater, or Iconize. If Metadata Menu is installed, its local Select definitions can be imported as a convenient source of possible values; the imported values are retained by Metadata Visuals.
 
-1. Create a rule group.
-2. Turn on `Use for File Explorer` for that group.
-3. Configure each row.
+### 2.2 Opening settings
 
-Only the selected File Explorer group controls icons and filename colour.
+Open **Settings → Metadata Visuals**. The global settings are at the top, followed by the Rules area and the information/footer card.
 
-For each matching note:
+### Screenshot 01 — Main Metadata Visuals settings overview
 
-- if `Icon` is enabled, the configured icon is inserted before the note name;
-- if `Name` is enabled, the note name uses the configured colour;
-- if both are disabled, the note receives no visible File Explorer effect.
+> **Screenshot location**
+>
+> Suggested file: `assets/User Guide Images/metadata-visuals-01-settings-overview.png`.
+>
+> Capture the complete Metadata Visuals settings page. It must show **Colour note metadata**, **Colour properties in Bases**, **File Explorer field**, **Colour enabled folders**, the Rules creation area, and one expanded rule group. Do not obscure controls with a dropdown, colour picker, modal, tooltip, or context menu.
 
-Rule order matters within the selected group. The first matching rule wins.
+**Suggested caption:** _The global display settings choose where existing rules are shown; rule groups define what each field/value looks like._
 
-<p align="center">
-  <img src="screenshots/file-explorer-labels.png" alt="Metadata Visuals rule table with colour picker open for a rule colour." width="760">
-</p>
+**What this screenshot shows:** New users can orient themselves before editing a rule. It makes clear that destination choices are global settings, while labels live inside field-specific groups.
 
-## Note Properties Colouring
+### 2.3 Initial setup
 
-The `Colour note metadata` toggle controls colouring in the visible note Properties panel.
+Start with a field already used in at least one note, such as `status`. Add a group, configure its labels, then choose whether it should also drive File Explorer visuals or Bases colouring. You can add values later; creating a group is not a one-time-only decision.
 
-When enabled, all matching rule groups can colour their own matching field/value pairs.
+## 3. Understanding Metadata Visuals rules
 
-Example:
+### 3.1 Rule groups and labels
 
-| Property | Value | Result |
+A rule group represents one field. A `status` group might contain `Complete`, `Draft`, and `Review`. The group header shows its name and current label count; expand it to edit its table. Deleting **Delete rule** removes the whole group, not just one value.
+
+### 3.2 Rule row controls
+
+| Control | Meaning |
+| --- | --- |
+| **Drag** | Reorders labels within that group. Order is saved. |
+| **Value** | The editable frontmatter value to match. |
+| **Shape** | The icon shape used when the File Explorer icon is shown. |
+| **Colour** | The visual colour used by the rule. |
+| **Icon** | Shows or hides the File Explorer icon. |
+| **Name** | Colours or leaves native the File Explorer note/folder name. |
+| **Target** | Limits a rule to Notes, Folders, or Both for File Explorer/folder behaviour. |
+| **Preview** | A compact preview of the shape, colour, icon, and name choices. |
+| **Del** | Deletes only this label. |
+
+The row controls do not create a second Bases rule model. Bases reuses the same field/value rule and its Colour. Shape, Icon, Name, and Target describe File Explorer/folder presentation.
+
+### Screenshot 02 — Creating a new rule group
+
+> **Screenshot location**
+>
+> Suggested file: `assets/User Guide Images/metadata-visuals-02-create-rule.png`.
+>
+> Capture the Rules selector with a known metadata field selected and the **Add rule** button visible. Include enough of the page to show that this is the top-level Rules area. Do not open the selector list or cover the button with a tooltip.
+
+**Suggested caption:** _Add rule creates a new group for a metadata field; it does not add a value to an existing group._
+
+**What this screenshot shows:** The field selector is for choosing the group’s field. Use it when the field itself has no group yet.
+
+### Screenshot 03 — Expanded rule group
+
+> **Screenshot location**
+>
+> Suggested file: `assets/User Guide Images/metadata-visuals-03-expanded-rule-group.png`.
+>
+> Capture an expanded `status` group with its field name, label count, table, **Delete rule**, and **Add label** visible. Do not crop out the action below the table.
+
+**Suggested caption:** _An expanded group keeps all labels for one field together._
+
+**What this screenshot shows:** The count reflects the current number of labels, and **Add label** belongs only to this group.
+
+### Screenshot 04 — Rule row controls
+
+> **Screenshot location**
+>
+> Suggested file: `assets/User Guide Images/metadata-visuals-04-rule-row-controls.png`.
+>
+> Capture a readable close view of one rule row showing Value, Shape, Colour, Icon, Name, Target, Preview, and Del. Include the drag handle. Do not leave a colour picker open over neighbouring controls.
+
+**Suggested caption:** _Each label combines its matched value with the visual choices used wherever that rule is supported._
+
+**What this screenshot shows:** It distinguishes the editable match value from the File Explorer controls and the preview.
+
+## 4. Creating and maintaining rules
+
+### 4.1 Creating a rule group
+
+Choose a known field in the top-level selector and select **Add rule**. Metadata Visuals uses known values from frontmatter and any imported local definitions to populate initial labels. The selector stays blank until you choose a field; **Add rule** is disabled until then.
+
+### 4.2 Adding a label
+
+**Add rule** and **Add label** solve different jobs:
+
+- **Add rule** creates a group for a new field.
+- **Add label** appends a blank, editable label to the expanded group you are viewing.
+
+For example, if `status` has Complete and Review, expand it, select **Add label**, enter `Draft`, and configure its colour. The count immediately changes from `2 labels` to `3 labels`. A new blank label is safe: it does not match empty or missing metadata until you enter a non-empty value.
+
+### Screenshot 05 — Add label workflow
+
+> **Screenshot location**
+>
+> Suggested file: `assets/User Guide Images/metadata-visuals-05-add-label-workflow.png`.
+>
+> Capture a before/after comparison of an expanded group changing from two labels to three, with the new `Draft` row visible and editable. Show **Add label** in the before state or as an inset. Do not obscure the Value field or label count.
+
+**Suggested caption:** _Add label adds one value to the current group and immediately uses the standard row editor._
+
+**What this screenshot shows:** Users can restore a deleted value or create a new one without recreating the field group.
+
+### 4.3 Editing, reordering, and deleting labels
+
+Edit the Value or any visual control directly in the row. Drag a row by **Drag** to change the group’s order. Use **Del** to delete only that value. Both deletion and reordering save immediately; deleting a new blank row leaves no placeholder behind. Duplicate values follow the existing rule order, so avoid duplicates unless you intentionally need that behaviour.
+
+### 4.4 Deleting a group
+
+Use **Delete rule** in the group header to remove every label for that field. This can affect Properties, Bases, File Explorer, folders, and bulk update actions that relied on the group.
+
+## 5. Global display settings
+
+### 5.1 Colour note metadata
+
+Enable **Colour note metadata** to colour matching values in the normal note **Properties** interface. It uses all matching rule groups, not only the File Explorer field.
+
+### 5.2 Colour properties in Bases
+
+Enable **Colour properties in Bases** to reuse compatible existing rules in supported native Bases Table and Card views. Turning it off removes Metadata Visuals’ Bases colours while leaving your rules and normal Properties/File Explorer settings intact.
+
+### 5.3 File Explorer field
+
+**File Explorer field** selects the one group whose rules colour File Explorer note names and supply their optional icons. This prevents several unrelated fields from competing to style the same note row. Changing the selection updates visible File Explorer visuals using that field’s rules.
+
+### 5.4 Colour enabled folders
+
+**Colour enabled folders** allows the selected File Explorer field to colour folders that you explicitly enable from the File Explorer context menu. It does not automatically colour every folder. A folder must be enabled using **Metadata Visuals → Enable smart folder rule**.
+
+## 6. Note Properties
+
+### 6.1 How matching works
+
+With **Colour note metadata** enabled, Metadata Visuals matches the Property’s field and value against configured rules and colours the matching visible value. A rule for another field does not take over merely because the same text appears elsewhere.
+
+Leading status emoji are ignored for matching. For compatibility, `To Do` and `🔴 To Do` are treated as the same value. The stored metadata is not rewritten merely for colouring.
+
+### Screenshot 06 — Normal note Properties colouring
+
+> **Screenshot location**
+>
+> Suggested file: `assets/User Guide Images/metadata-visuals-06-note-properties.png`.
+>
+> Capture a note’s normal Properties section with at least one matching coloured value and its field name visible. Keep adjacent non-matching values visible if possible. Do not show an editing cursor, dropdown, or modal over the value.
+
+**Suggested caption:** _Normal note Properties use the same field/value rules as the rest of Metadata Visuals._
+
+**What this screenshot shows:** The colour applies to the value, while the Property name remains understandable and native.
+
+### 6.2 Live changes
+
+Changing frontmatter, a rule value, or a rule colour refreshes visible Properties through the normal settings lifecycle. If a value is unmatched, Metadata Visuals removes its own colour rather than leaving a stale result.
+
+## 7. File Explorer and folders
+
+### 7.1 Selecting and applying the field
+
+Choose the group in **File Explorer field**. For a matching markdown note, the rule can show its Shape as an icon and colour the note name according to the row’s **Icon** and **Name** controls. Only rules from that selected field are used here; Properties and Bases can still use all groups.
+
+### Screenshot 07 — File Explorer colouring
+
+> **Screenshot location**
+>
+> Suggested file: `assets/User Guide Images/metadata-visuals-07-file-explorer.png`.
+>
+> Capture File Explorer note rows with matching coloured names and, if enabled, icons. Include the selected field in settings as an inset or nearby panel when possible. Do not show a context menu over the filenames.
+
+**Suggested caption:** _The selected File Explorer field is the single source of note-name and icon visuals._
+
+**What this screenshot shows:** It demonstrates why File Explorer chooses one field rather than combining every matching group.
+
+### 7.2 Folder behaviour
+
+Enable a folder from its File Explorer context menu, then turn on **Colour enabled folders**. Folder colouring uses the selected File Explorer field and its compatible folder-targeted rules. For recognised Editing Status workflows, enabled folders can inherit an aggregate status from descendant notes; a folder itself can be disabled again from the same context menu.
+
+### 7.3 Bulk updates
+
+The File Explorer **Metadata Visuals** submenu can apply a group’s values to selected notes and folders. It writes the raw metadata value, not its colour, icon, or emoji. A selected folder applies the value to descendant markdown notes. Use this deliberately: bulk update is the feature that changes frontmatter.
+
+## 8. Obsidian Bases
+
+### 8.1 Overview and enabling Bases
+
+Turn on **Colour properties in Bases** to extend existing rules into native Bases. No Base-specific duplicate rules are needed. Metadata Visuals colours only a safely resolved value; it does not alter Base layout, card backgrounds, filenames, property labels, or controls.
+
+### 8.2 Table view
+
+Native Table view is supported for compatible `note.<field>` properties. Colours survive normal sorting, filtering, live metadata/rule updates, and large/virtualised Bases. Embedded Tables use the same rules.
+
+### Screenshot 08 — Bases Table view
+
+> **Screenshot location**
+>
+> Suggested file: `assets/User Guide Images/metadata-visuals-08-bases-table.png`.
+>
+> Capture a native Base in Table view with Status, Stage, and publication-state columns. A Draft row must visibly show Status / Draft red, Stage / Draft blue, and publication-state / Draft purple. Include headers and toolbar. Do not crop the field names or cover cells with menus.
+
+**Suggested caption:** _Metadata Visuals applies each Bases rule by property field and value, not by visible text alone._
+
+**What this screenshot shows:** Identical `Draft` text can receive different colours in one row because every property is resolved separately.
+
+### 8.3 Card view
+
+Native Card view is supported. Property labels remain native; only compatible value text receives the configured colour. Cards retain their native background, spacing, title, and controls. Scrolling/recycled cards re-evaluate their current field and value.
+
+### Screenshot 09 — Bases Card view
+
+> **Screenshot location**
+>
+> Suggested file: `assets/User Guide Images/metadata-visuals-09-bases-card.png`.
+>
+> Capture Cards showing Complete Status green, Draft Status red, Draft Stage blue, Draft publication-state purple, and Review Status orange. Ensure the labels remain native. Do not show a card editor, hover controls, or open menu.
+
+**Suggested caption:** _Card view colours values only; labels and card presentation stay native to Obsidian._
+
+**What this screenshot shows:** It confirms both property isolation and the deliberately narrow styling scope.
+
+### 8.4 Embedded Bases and multiple Bases
+
+Standard Obsidian Base embeds, such as `![[Example.base]]`, are supported in Reading view when they use Table or Card view. Multiple visible Base instances are supported and each refreshes independently as it renders, scrolls, filters, or changes view.
+
+### Screenshot 10 — Embedded Base
+
+> **Screenshot location**
+>
+> Suggested file: `assets/User Guide Images/metadata-visuals-10-embedded-base.png`.
+>
+> Capture a Markdown note in Reading view containing an embedded Base in Card or Table view with coloured values. Show enough surrounding note context to prove it is embedded. Do not use Source mode or obscure cards with the embed menu.
+
+**Suggested caption:** _Embedded Bases reuse the same rules and property-specific colours as standalone Bases._
+
+**What this screenshot shows:** An embedded Base is still a native Base surface, not a separate rule destination.
+
+### Screenshot 11 — Bases global toggle
+
+> **Screenshot location**
+>
+> Suggested file: `assets/User Guide Images/metadata-visuals-11-bases-toggle.png`.
+>
+> Capture **Colour properties in Bases** in the global settings, preferably with a supported Base visible beside or below the settings if practical. Make the toggle state clear. Do not obscure the label with a tooltip.
+
+**Suggested caption:** _This one setting enables or removes Bases colouring while reusing the same Metadata Visuals rules._
+
+**What this screenshot shows:** ON colours compatible Table/Card values; OFF restores those Base values to their native appearance.
+
+### 8.5 Sorting, filtering, and large Bases
+
+Sorting, filtering, and virtualised rendering do not change what a rule means. Values are re-evaluated when visible content changes, so a row/card continues to use its own field/value rule rather than inheriting a neighbour’s colour.
+
+### 8.6 Unsupported List view
+
+Native Bases **List view is intentionally unsupported**. Obsidian does not expose reliable property identity for each rendered List value, so Metadata Visuals leaves List values native rather than risk treating every `Draft` as a Status value.
+
+### Screenshot 12 — List view limitation
+
+> **Screenshot location**
+>
+> Suggested file: `assets/User Guide Images/metadata-visuals-12-list-view-limitation.png`.
+>
+> Capture a native Bases List view containing values that would be coloured in Table/Card, shown intentionally in their native colours. Include a small annotation or nearby text identifying this as the List-view limitation. Do not present it as an error dialog or plugin failure.
+
+**Suggested caption:** _List view remains native by design because its displayed values cannot be mapped safely to individual fields._
+
+**What this screenshot shows:** This is an intentional correctness safeguard, not a broken toggle.
+
+### Screenshot 13 — Sorting and filtering in a Base
+
+> **Screenshot location**
+>
+> Suggested file: `assets/User Guide Images/metadata-visuals-13-bases-sorting-filtering.png`.
+>
+> Capture a supported Base with its Sort or Filter interface visible and several correctly coloured values still visible. Keep property headers or card labels in frame. Do not cover every coloured value with the open menu.
+
+**Suggested caption:** _Changing a Base’s order or filter does not change the property/value rule used for a visible result._
+
+**What this screenshot shows:** Colours follow the rendered property values after Base interactions, not their original screen positions.
+
+### Screenshot 14 — Multiple Bases or large Base
+
+> **Screenshot location**
+>
+> Suggested file: `assets/User Guide Images/metadata-visuals-14-multiple-or-large-bases.png`.
+>
+> Capture either two visible supported Bases at once or a large Table/Card Base with many coloured results. Make the Base view type visible. Do not include List view or unrelated panes that hide the evidence.
+
+**Suggested caption:** _Metadata Visuals refreshes each visible compatible Base as it renders._
+
+**What this screenshot shows:** The feature is not limited to one small standalone Base.
+
+### 8.7 Unsupported or ambiguous property types
+
+Bases integration supports compatible `note.<field>` properties only. It does not style `file.*` properties or `formula.*` properties. Multi-value/list renderings remain native when Metadata Visuals cannot isolate exactly one safe value target. This prevents a colour intended for one token from being applied to an entire mixed value.
+
+### 8.8 Property isolation example
+
+Use separate groups if different fields share a vocabulary:
+
+| Field | Value | Example colour |
 | --- | --- | --- |
-| Editing Status | To Do | Uses the To Do rule colour. |
-| Editing Stage | Published | Uses the Published rule colour. |
-| Importance | Critical | Uses the Critical rule colour. |
+| status | Draft | Red |
+| stage | Draft | Blue |
+| publication-state | Draft | Purple |
 
-This feature does not depend on `Use for File Explorer`. A group can colour Properties values even if another group controls the File Explorer.
+This works in supported Table and Card views because matching always considers the field **and** the value.
 
-If you turn `Colour note metadata` off, Metadata Visuals removes its injected property colours.
+## 9. Practical workflows
 
-<p align="center">
-  <img src="screenshots/coloured-note-properties.png" alt="Obsidian Properties panel showing Metadata Visuals coloured property values." width="560">
-</p>
+### 9.1 Manuscript progress
 
-## Smart Folders
+Use `status` for Draft, Review, and Complete. Choose it as the File Explorer field when those states should drive note names/icons and optionally enabled folders. Use `stage` for a separate production dimension that can still colour Properties and Bases.
 
-Smart folders allow folders to inherit a visual rule from descendant notes.
+### 9.2 Project priority
 
-There are two steps:
+Create an `importance` group with values such as Critical, Major, and Minor. It can colour note Properties and Bases even if `status` remains the selected File Explorer field.
 
-1. Right-click a folder in the File Explorer and choose `Metadata Visuals > Enable smart folder rule`.
-2. In settings, enable `Apply to enabled folders` for the rule group that should drive folder inheritance.
+### 9.3 Publication tracking
 
-Smart folder inheritance uses the active File Explorer rule group. This keeps folder visuals aligned with the same metadata workflow used for note rows.
+Use `publication-state` alongside status and stage. A Base can then show several independent signals without conflating equal text values.
 
-Smart folders refresh when descendant metadata changes, files are created, deleted, or renamed, and when the File Explorer refreshes. Enabled folder paths are controlled only from the folder context menu; the settings page stays clean and only stores the per-field `Apply to enabled folders` choice.
+## 10. Troubleshooting
 
-### Editing Status Aggregation
+### 10.1 I cannot find a field in Add rule
 
-For an Editing Status workflow, Metadata Visuals checks descendant markdown notes that have the relevant metadata field.
+The field must be known from note frontmatter or imported local definitions. Create it in a note, reopen settings, or confirm the expected local field definition source is available.
 
-Folder-note/dashboard files that represent the folder itself are ignored.
+### 10.2 Add rule or Add label is not doing what I expect
 
-Aggregation:
+Use **Add rule** only for a field that does not yet have a group. Expand an existing group and use **Add label** to add a missing value. A blank new label deliberately matches nothing until its Value is filled in.
 
-- If no descendant notes have a counted status, no folder rule applies.
-- If any descendant note is `In Progress`, the folder is `In Progress`.
-- If at least one descendant note is `Done` and at least one is `To Do`, the folder is `In Progress`.
-- If all counted descendant notes are `Done`, the folder is `Done`.
-- If all counted descendant notes are `To Do`, the folder is `To Do`.
+### 10.3 A normal note Property is not coloured
 
-The folder then uses the matching rule's shape, colour, icon toggle, name toggle, and target setting.
+Check that **Colour note metadata** is on, the note has the configured field/value, and the value matches after leading-status-emoji normalisation. The visible Properties panel must be showing the relevant note.
 
-<p align="center">
-  <img src="screenshots/smart-folder-inheritance.png" alt="File Explorer showing a smart folder and descendant notes inheriting Metadata Visuals icons and colours." width="380">
-</p>
+### 10.4 A File Explorer note or folder is not coloured
 
-## Folder Context Menu
+Check that the right field is selected in **File Explorer field**. For folders, also confirm **Colour enabled folders** is on and the folder was enabled from **Metadata Visuals → Enable smart folder rule**. File Explorer uses only the selected group.
 
-Right-click a folder in the File Explorer.
+### 10.5 A Base value is not coloured
 
-You will see:
+Check these in order:
 
-```text
-Metadata Visuals >
-  Enable smart folder rule
-```
+1. **Colour properties in Bases** is enabled.
+2. The Base is in Table or Card view, not List view.
+3. The property is a compatible `note.<field>` property, not `file.*` or `formula.*`.
+4. A field/value rule exists for the visible value.
+5. The rendering is not an ambiguous multi-value/list value.
 
-If the folder is already enabled:
+### 10.6 Why are two Draft values different colours?
 
-```text
-Metadata Visuals >
-  Disable smart folder rule
-```
+That is expected when they belong to different properties. `status: Draft`, `stage: Draft`, and `publication-state: Draft` are matched against separate groups, so they may be red, blue, and purple respectively.
 
-Disabling a smart folder immediately removes its injected styling.
+### 10.7 Visuals seem stale after a change
 
-<p align="center">
-  <img src="screenshots/folder-context-menu.png" alt="File Explorer folder context menu showing the Metadata Visuals submenu with smart folder and bulk update actions." width="820">
-</p>
+Rule and metadata changes refresh supported views automatically. If Obsidian has not yet redrawn a pane, switch away and back, change the Base view, or reload the plugin. If the issue persists, capture the field, value, view type, and a screenshot before reporting it.
 
-## Bulk Metadata Updates
+### 10.8 Theme considerations
 
-Metadata Visuals adds bulk update actions to File Explorer context menus.
+Metadata Visuals only supplies the configured colour; themes can affect spacing, contrast, and native control appearance. Test important colours in your active light/dark theme and choose colours with sufficient contrast.
 
-Example:
+## 11. Limitations
 
-```text
-Metadata Visuals >
-  Apply Editing Status >
-    To Do
-    In Progress
-    Done
-```
+- Bases List view remains intentionally uncoloured.
+- Bases `file.*` and `formula.*` properties are not styled.
+- Ambiguous multi-value/list renderings may remain native.
+- Native Bases presentation can change with Obsidian updates; Metadata Visuals supports the currently compatible native Table/Card structures.
+- Metadata Visuals does not add colours, icons, or emoji to frontmatter. Bulk update is the explicit exception because it writes the raw selected value.
 
-Selecting a value writes that raw value into frontmatter.
+## 12. Reporting bugs and requesting features
 
-For example, `Apply Editing Status > Done` writes:
+Use the settings footer or these project links:
 
-```yaml
-Editing Status: Done
-```
+- [Report a bug](https://github.com/anthonyfitzpatrick/obsidian-metadata-visuals/issues/new?template=bug_report.yml&title=%5BBug%20report%5D%3A%20)
+- [Request a feature](https://github.com/anthonyfitzpatrick/obsidian-metadata-visuals/issues/new?template=feature_request.yml&title=%5BFeature%20request%5D%3A%20)
+- [Project website](https://wolf359.app/metadata-visuals/)
 
-It does not write an emoji, icon name, colour, or preview label.
+Include your Obsidian version, plugin version, the affected surface (Properties, File Explorer, Table, Card, or embedded Base), the field/value rule, and screenshots where possible. Do not include private note paths unless they are essential.
 
-Bulk updates support:
+### Screenshot 15 — Plugin information/footer
 
-- one selected note;
-- multiple selected notes;
-- selected folders;
-- mixed note and folder selections.
+> **Screenshot location**
+>
+> Suggested file: `assets/User Guide Images/metadata-visuals-15-plugin-info.png`.
+>
+> Capture the Metadata Visuals footer/info card with the visible bug-report, feature-request, author/project, and support links. Do not show a browser window, account data, or unrelated settings panes.
 
-When a folder is selected, Metadata Visuals updates all descendant markdown notes. If selected folders overlap, each note is updated only once.
+**Suggested caption:** _The settings footer provides the project’s support and feedback links._
 
-Existing frontmatter is preserved as YAML data. Notes without frontmatter receive a new frontmatter block.
+**What this screenshot shows:** It gives users a visual route to reporting a reproducible issue or suggesting an improvement.
 
-For a field with an imported Metadata Menu Select list, the submenu follows the order configured in that list. A newly added choice appears shortly after it is saved and uses the standard tag icon until you add a matching visual rule; matching rules continue to supply their configured icon.
+## 13. Quick reference
 
-<div align="center">
-  <p><strong>Before</strong></p>
-  <img src="screenshots/bulk-metadata-update-menu.png" alt="Before bulk update: Metadata Visuals context menu applying Editing Status to selected notes." width="870">
-  <br>
-  <br>
-  <p><strong>After</strong></p>
-  <img src="screenshots/bulk-metadata-update-menu-after.png" alt="After bulk update: selected notes show updated Metadata Visuals icons and colours in the File Explorer." width="435">
-</div>
+| Need | Use |
+| --- | --- |
+| Create a field group | Top-level **Add rule** |
+| Add a value to an existing field | Expanded group **Add label** |
+| Colour normal Properties | **Colour note metadata** |
+| Colour supported Bases | **Colour properties in Bases** |
+| Choose File Explorer source field | **File Explorer field** |
+| Colour an enabled folder | **Colour enabled folders** plus folder context-menu enablement |
+| Remove one value | Row **Del** |
+| Remove an entire field group | Group **Delete rule** |
 
-## Field Definition Import
-
-Metadata Visuals can import configured possible values from known local sources. Currently, it can read Metadata Menu's local `data.json` if it exists.
-
-Imported field definitions are retained locally and refreshed while Metadata
-Menu is installed:
-
-- Metadata Visuals imports field names and possible values.
-- Imported values are saved into Metadata Visuals' own settings.
-- New Select choices appear in applicable bulk-update menus shortly after they
-  are added in Metadata Menu, even before a visual rule is configured for them.
-- Bulk-update submenus follow the Select list's configured order. Existing
-  rule-only values remain available after the listed choices.
-- If Metadata Menu is removed later, imported values remain available.
-
-This is useful when a field has possible values that have not been used in any note yet.
-
-Import runs quietly when the settings page opens and again before a new rule group is created. While Metadata Menu is installed, its Select choices are also checked in the background; if no supported definition file exists, Metadata Visuals falls back to values already used in notes. The plugin remains usable after Metadata Menu is removed because it stores imported values in its own `data.json`.
-
-<div align="center">
-  <p><strong>Before</strong></p>
-  <img src="screenshots/imported-field-values.png" alt="Before field import: Metadata Visuals field selector showing available metadata fields." width="760">
-  <br>
-  <br>
-  <p><strong>After</strong></p>
-  <img src="screenshots/imported-field-values-after.png" alt="After field import: Metadata Visuals rule group populated with many imported Locations values." width="760">
-</div>
-
-## About And Support Footer
-
-The bottom of the settings page shows the official Metadata Visuals logo, the installed plugin version, creator credit, and support links.
-
-The footer has two centred button rows:
-
-- Top row: Report a bug (opens the GitHub bug-report form), Feature request
-  (opens the GitHub feature-request form), and Anthony Fitzpatrick (opens
-  https://www.anthonyfitzpatrick.me/).
-- Bottom row: wolf359.app, Wolf 359 Press, and Buy me a coffee.
-
-`Buy me a coffee` is visually highlighted. All links open in the system browser.
-
-<p align="center">
-  <img src="screenshots/about-support-footer.png" alt="Metadata Visuals About and Support footer with logo, version, creator credit, and support buttons." width="760">
-</p>
-
-## Value Normalisation
-
-Metadata Visuals compares values after normalising leading status emoji.
-
-These values are treated as equivalent:
-
-```yaml
-Editing Status: To Do
-Editing Status: 🔴 To Do
-```
-
-This exists for backwards compatibility with older notes and older rule rows.
-
-## Recommended Workflows
-
-### Editing Status
-
-Use this for manuscript progress:
-
-- To Do
-- In Progress
-- Done
-
-Enable `Use for File Explorer` if you want note and folder rows to show progress.
-
-### Editing Stage
-
-Use this for detailed production stages:
-
-- First Draft
-- Developmental Edit
-- Beta Readers
-- Final Edit
-- Published
-
-Leave `Use for File Explorer` off if Editing Status already controls File Explorer visuals. The Editing Stage group can still colour Properties values.
-
-### Importance
-
-Use this for priority:
-
-- Critical
-- Major
-- Minor
-
-This works well for Properties colouring, and can also control File Explorer visuals if priority is more important than status in your vault.
-
-## Troubleshooting
-
-### I do not see a field in the Add Rule selector
-
-The field must be known to Metadata Visuals. It becomes known when:
-
-- the field exists in frontmatter in at least one note; or
-- the field was imported from a supported field-definition source.
-
-Create one note using the field, then reopen settings or click Add rule again.
-
-### Add Rule created fewer rows than expected
-
-Rows are created from:
-
-- imported possible values;
-- values already found in frontmatter.
-
-If a possible value has never been imported and is not used in any note, Metadata Visuals cannot discover it from Obsidian core alone.
-
-### File Explorer colours do not match the Properties colours
-
-This is usually expected.
-
-File Explorer visuals use only the group marked `Use for File Explorer`. Properties colouring can use all matching groups.
-
-### A folder is not inheriting a status
-
-Check that:
-
-- the folder is enabled from the folder context menu;
-- `Apply to enabled folders` is on for the active File Explorer rule group;
-- descendant notes have the relevant metadata field;
-- the rule group contains matching values.
-
-### Property values are not coloured
-
-Check that:
-
-- `Colour note metadata` is enabled;
-- the note has a matching field/value pair;
-- the Properties panel is visible;
-- the rule value matches the stored frontmatter value after normalisation.
-
-### I disabled a rule but stale colours remain
-
-Metadata Visuals clears old injected styles before reapplying. If Obsidian has not rerendered the current pane yet, switch notes or trigger a layout refresh.
-
-## Compatibility
-
-Metadata Visuals is designed to support Obsidian 1.12.7.
-
-The settings UI uses classic `PluginSettingTab.display()` intentionally. It does not use the newer declarative settings API.
-
-## Data Stored By The Plugin
-
-Metadata Visuals stores:
-
-- visual rules;
-- enabled smart folder paths;
-- fields enabled for smart folder inheritance;
-- imported possible values;
-- the selected File Explorer rule group;
-- whether Properties colouring is enabled;
-- collapsed/expanded state for settings rule groups.
-
-It does not alter your notes except when you explicitly use bulk metadata update actions.
-
-## Uninstalling
-
-1. Disable Metadata Visuals in Obsidian.
-2. Remove the plugin folder if desired.
-
-The plugin removes its injected File Explorer and Properties styles when unloaded. Your frontmatter values remain unchanged, except for metadata you intentionally changed through bulk update actions.
-
----
-
-<p align="center">
-  <a href="https://github.com/anthonyfitzpatrick/obsidian-metadata-visuals/issues/new?template=bug_report.yml&amp;title=%5BBug%20report%5D%3A%20">🐞 Report a bug</a> |
-  <a href="https://github.com/anthonyfitzpatrick/obsidian-metadata-visuals/issues/new?template=feature_request.yml&amp;title=%5BFeature%20request%5D%3A%20">💡 Feature request</a> |
-  <a href="https://www.anthonyfitzpatrick.me/">👤 Anthony Fitzpatrick</a> |
-  <a href="https://wolf359.app/">🌐 wolf359.app</a> |
-  <a href="https://wolf359.press/">📚 Wolf 359 Press</a> |
-  <a href="https://buymeacoffee.com/wolf359pressab"><img src="assets/buy-me-a-coffee.jpeg" alt="" width="16" height="16" style="vertical-align: text-bottom;"> Buy me a coffee</a>
-</p>
+The older screenshots presently stored in `assets/User Guide Images/` are retained as repository assets but are not embedded here because several predate the current settings layout and rule model. Replace them with the numbered captures above rather than relying on outdated controls or paths.

@@ -2,196 +2,118 @@
   <img src="assets/icon.svg" alt="Metadata Visuals logo" width="96" height="96">
 </p>
 
-<h1 align="center">Metadata Visuals</h1>
+# Metadata Visuals
 
-<p align="center">
-<strong>Transform Obsidian metadata into powerful visual workflows.</strong>
-</p>
+Metadata Visuals turns clean Obsidian metadata into useful visual cues. Create rules for a property value, then reuse those rules in note Properties, the File Explorer, enabled folders, and supported native Bases views—without putting colours or icons into your frontmatter.
 
-<p align="center">
-Metadata Visuals is a standalone visual workflow engine for Obsidian that turns frontmatter metadata into colours, icons, smart folders, metadata highlighting, and bulk workflow actions—without modifying the stored metadata itself.
-</p>
+For detailed instructions, examples, screenshot plans, and troubleshooting, read the [Metadata Visuals User Guide](USER_GUIDE.md).
 
----
+## What Metadata Visuals does
 
-## ✨ Why Metadata Visuals?
+- Creates visual label rules for frontmatter fields and values.
+- Colours matching values in normal note **Properties**.
+- Adds optional icons and filename colours in the **File Explorer**.
+- Colours enabled folders from the selected File Explorer field.
+- Reuses the same rules in native **Bases Table and Card views**, including embedded Bases.
+- Updates visible supported surfaces when metadata or rules change.
+- Provides bulk metadata-update actions from the File Explorer context menu.
 
-Metadata Visuals allows a single metadata field to drive your entire vault.
-
-Instead of decorating metadata with emojis or formatting, keep your metadata clean while automatically displaying:
-
-- 🎨 File Explorer colours
-- 🏷️ File Explorer icons
-- 📂 Smart folders with inherited workflow states
-- ✨ Metadata highlighting inside note Properties
-- 🔄 Bulk metadata updates across notes and folders
-- 📋 Workflow visualisation
-- 📑 Metadata value pickers
-- 📁 Folder inheritance
-
-Ideal for:
-
-- ✍️ Novel writing
-- 📚 Worldbuilding
-- 🎓 Research
-- 📋 Project management
-- 🧠 Personal Knowledge Management (PKM)
-- 📖 Documentation
-- 💼 Knowledge bases
-
----
-
-## 🚀 Quick Start
-
-1. Install **Metadata Visuals**.
-2. Open **Settings → Metadata Visuals**.
-3. Select a metadata field.
-4. Click **Add Rule**.
-5. Configure colours, icons and behaviour.
-6. Your vault updates automatically.
-
----
-
-## 📖 Documentation
-
-**New to Metadata Visuals?**
-
-➡️ **Start with the illustrated [User Guide](USER_GUIDE.md).**
-
-It includes:
-
-- Installation
-- First-time setup
-- Rule creation
-- Smart folders
-- Bulk metadata updates
-- Metadata highlighting
-- File Explorer visualisation
-- Workflow examples
-- Troubleshooting
-
----
-
-## ⭐ Features
-
-### 🎨 Visualisation
-
-- Metadata-driven File Explorer icons
-- Metadata-driven File Explorer colours
-- Metadata/property highlighting
-- Folder inheritance
-- Live rule previews
-
-### ⚙️ Workflow
-
-- Smart folders
-- Bulk metadata updates
-- Rule groups
-- Drag-and-drop rule ordering
-- File Explorer rule selection
-- Note and folder targeting
-
-### 📝 Metadata
-
-- Clean metadata values
-- Read-only generated value lists
-- Automatic field discovery
-- Automatic value discovery
-- Legacy value normalisation
-- Optional field definition import
-
-### 🖥 User Interface
-
-- Compact grouped settings
-- Collapsible rule groups
-- About & Support panel
-- SVG branding
-- Obsidian-native interface
-
-### 🔒 Standalone
-
-Metadata Visuals works with a standard Obsidian installation.
-
-No runtime dependency on:
-
-- Metadata Menu
-- Dataview
-- Templater
-- Iconize
-- Any other community plugin
-
----
-
-## 📸 Screenshots
-
-For a complete visual walkthrough, screenshots and examples, see the **[Metadata Visuals User Guide](USER_GUIDE.md)**.
-
----
-
-## 📦 Installation
-
-### Community Plugin
-
-Once approved, Metadata Visuals can be installed directly from the Obsidian Community Plugins directory.
-
-### Manual Installation
-
-1. Download the latest release.
-2. Copy these files into:
-
-```text
-<vault>/.obsidian/plugins/metadata-visuals
-```
-
-- manifest.json
-- main.js
-- styles.css
-
-3. Enable **Metadata Visuals** in Community Plugins.
-
----
-
-## 💡 Highlights
-
-### Smart Folders
-
-Folders automatically inherit workflow state from the notes they contain.
-
-### Bulk Updates
-
-Apply metadata values across multiple selected notes or folders in a single operation. For fields backed by a Metadata Menu Select list, newly added choices are included automatically and keep the order configured in that list.
-
-### Metadata Highlighting
-
-Colour metadata values inside the Obsidian Properties panel using the same visual rules as the File Explorer.
-
-### Clean Metadata
-
-Metadata Visuals never stores emojis or colours in your metadata.
-
-Example:
+Rules are field-specific. For example, three properties can all contain `Draft` while using three different colours:
 
 ```yaml
----
-Editing Status: In Progress
-Editing Stage: Published
-Importance: Critical
----
+status: Draft
+stage: Draft
+publication-state: Draft
 ```
 
-All colours, icons and visual styling are generated by Metadata Visuals.
+```text
+status / Draft             → red
+stage / Draft              → blue
+publication-state / Draft  → purple
+```
 
----
+## Features
 
-## 🔐 Privacy / Data Access
+- Grouped rule editor with editable values, drag reordering, previews, and per-label deletion.
+- **Add rule** for a new metadata field group and **Add label** for another value in an existing group.
+- Configurable shape, colour, icon visibility, filename colouring, and note/folder target for every label.
+- One selected File Explorer field, so note and folder rows do not receive competing visuals from several fields.
+- Smart-folder enablement and bulk updates from the File Explorer context menu.
+- Optional local import of Metadata Menu Select values; Metadata Menu is not required for normal use.
 
-- Core functionality works offline.
-- No internet connection is required for rules, File Explorer visuals, smart folders, metadata colouring, or bulk updates.
-- External support/documentation links open only when you click them.
-- Optional local field-definition import is retained in Metadata Visuals settings. When Metadata Menu is installed, its Select choices are checked locally in the background so new bulk-update actions and their list order stay current; the plugin continues to work with the last imported values if Metadata Menu is removed.
-- Metadata Visuals may scan markdown files in the local vault to discover metadata fields, build rule groups, update smart folders, and apply bulk metadata updates. This happens locally inside Obsidian. File contents are not sent anywhere.
+## Obsidian Bases support
 
-## 🧰 Development
+Enable **Colour properties in Bases** to extend existing Metadata Visuals rules into compatible native Bases values. You do not create separate Bases rules.
+
+| Base view or property | Support |
+| --- | --- |
+| Table view | Yes |
+| Card view | Yes |
+| Embedded Table/Card | Yes |
+| Multiple visible Bases | Yes |
+| `note.<field>` properties | Yes, when the value is safely isolated |
+| List view | No — values are deliberately left native |
+| `file.*` properties | No |
+| `formula.*` properties | No |
+| Ambiguous multi-value/list rendering | May remain native |
+
+List view is intentionally unsupported because Obsidian does not expose reliable property identity for each rendered value there. Metadata Visuals leaves it untouched rather than risk colouring the wrong value. See [Bases in the User Guide](USER_GUIDE.md#8-obsidian-bases).
+
+## Installation
+
+### Community plugins
+
+Install **Metadata Visuals** from Obsidian **Settings → Community plugins** when it is available in the Community Plugins directory, then enable it.
+
+### Manual installation
+
+Copy the release files into:
+
+```text
+<vault>/.obsidian/plugins/metadata-visuals/
+```
+
+- `manifest.json`
+- `main.js`
+- `styles.css`
+
+Then enable **Metadata Visuals** in **Settings → Community plugins**.
+
+## Quick start
+
+1. Open **Settings → Metadata Visuals**.
+2. Choose a frontmatter field in the Rules selector, such as `status`.
+3. Select **Add rule** to create the `status` group from known values.
+4. Set the colour and other controls for each label.
+5. Use **Add label** beneath an expanded group whenever you need another value, such as `Draft`.
+6. Choose the field that should drive File Explorer visuals, and enable Bases colouring if wanted.
+
+For a complete first setup, see [Creating and maintaining rules](USER_GUIDE.md#4-creating-and-maintaining-rules).
+
+## Settings at a glance
+
+| Setting | Purpose |
+| --- | --- |
+| **Colour note metadata** | Colours matching values in normal note Properties. |
+| **Colour properties in Bases** | Colours compatible values in native Bases Table and Card views. |
+| **File Explorer field** | Chooses the one rule group used for File Explorer note names and icons. |
+| **Colour enabled folders** | Lets that selected field colour folders enabled from the File Explorer context menu. |
+
+## Documentation
+
+The [User Guide](USER_GUIDE.md) covers rule editing, note Properties, File Explorer configuration, folders, bulk updates, supported Bases views, limitations, troubleshooting, practical workflows, and a complete screenshot-capture plan.
+
+## Reporting bugs and requesting features
+
+- [Report a bug](https://github.com/anthonyfitzpatrick/obsidian-metadata-visuals/issues/new?template=bug_report.yml&title=%5BBug%20report%5D%3A%20)
+- [Request a feature](https://github.com/anthonyfitzpatrick/obsidian-metadata-visuals/issues/new?template=feature_request.yml&title=%5BFeature%20request%5D%3A%20)
+- [Project website](https://wolf359.app/metadata-visuals/)
+
+## Support and author
+
+Created by [Anthony Fitzpatrick](https://www.anthonyfitzpatrick.me/) at [Wolf 359 Press](https://wolf359.press/). If Metadata Visuals is useful to you, [Buy me a coffee](https://buymeacoffee.com/wolf359pressab).
+
+## Development
 
 ```bash
 npm install
@@ -199,62 +121,6 @@ npm run build
 npm run lint
 ```
 
----
+## License
 
-## 🗺 Roadmap
-
-- Visual icon picker
-- Additional metadata definition importers
-- Colour themes
-- Mobile layout improvements
-- Automated tests
-- Additional workflow automation
-
----
-
-## ❤️ Support
-
-- 🐞 Report a bug  
-  https://github.com/anthonyfitzpatrick/obsidian-metadata-visuals/issues/new?template=bug_report.yml&title=%5BBug%20report%5D%3A%20
-
-- 💡 Request a feature  
-  https://github.com/anthonyfitzpatrick/obsidian-metadata-visuals/issues/new?template=feature_request.yml&title=%5BFeature%20request%5D%3A%20
-
-- 👤 Anthony Fitzpatrick
-  https://www.anthonyfitzpatrick.me/
-
-- 🌐 Website  
-  https://wolf359.app/metadata-visuals/
-
-- 📚 Wolf 359 Press  
-  https://wolf359.press/
-
-- ☕ Buy me a coffee  
-  https://buymeacoffee.com/wolf359pressab
-
----
-
-## 📄 License
-
-Metadata Visuals is released under the **0BSD License**.
-
-See [LICENSE](LICENSE).
-
----
-
-<p align="center">
-
-Created with ❤️ by **Anthony Fitzpatrick**
-
-Wolf 359 Press AB
-
-</p>
-
-<p align="center">
-<a href="https://github.com/anthonyfitzpatrick/obsidian-metadata-visuals/issues/new?template=bug_report.yml&amp;title=%5BBug%20report%5D%3A%20">🐞 Report a bug</a> •
-<a href="https://github.com/anthonyfitzpatrick/obsidian-metadata-visuals/issues/new?template=feature_request.yml&amp;title=%5BFeature%20request%5D%3A%20">💡 Feature request</a> •
-<a href="https://www.anthonyfitzpatrick.me/">👤 Anthony Fitzpatrick</a> •
-<a href="https://wolf359.app/metadata-visuals/">🌐 Website</a> •
-<a href="https://wolf359.press/">📚 Wolf 359 Press</a> •
-<a href="https://buymeacoffee.com/wolf359pressab">☕ Buy me a coffee</a>
-</p>
+Metadata Visuals is released under the [0BSD License](LICENSE).
