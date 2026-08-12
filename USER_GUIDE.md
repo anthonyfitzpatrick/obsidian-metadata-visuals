@@ -101,15 +101,11 @@ The row controls do not create a second Bases rule model. Bases reuses the same 
 
 ### Screenshot 03 — Expanded rule group
 
-> **Screenshot location**
->
-> Suggested file: `assets/User Guide Images/metadata-visuals-03-expanded-rule-group.png`.
->
-> Capture an expanded `status` group with its field name, label count, table, **Delete rule**, and **Add label** visible. Do not crop out the action below the table.
+![Expanded status rule group with three labels, editable rows, Delete rule, and Add label](assets/User%20Guide%20Images/metadata-visuals-03-expanded-rule-group.png)
 
-**Suggested caption:** _An expanded group keeps all labels for one field together._
+**Caption:** _An expanded group keeps all labels for one field together._
 
-**What this screenshot shows:** The count reflects the current number of labels, and **Add label** belongs only to this group.
+**What this screenshot shows:** The `status` header shows its three-label count above editable rows for Complete, Review, and Draft. **Delete rule** removes the whole field group, while the group-local **Add label** button adds one new value row only to `status`.
 
 ### Screenshot 04 — Rule row controls
 
