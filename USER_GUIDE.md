@@ -6,7 +6,7 @@
 
 Metadata Visuals turns frontmatter properties into consistent visual labels while keeping the stored metadata clean. One rule can colour a value in normal note Properties, the File Explorer, enabled folders, and compatible native Obsidian Bases views.
 
-This guide is the detailed companion to the [README](README.md). Screenshot locations are deliberately specified rather than populated with stale captures. Capture the suggested files in the existing `assets/User Guide Images/` directory when the current UI is ready to be documented.
+This guide is the detailed companion to the [README](README.md). Existing screenshots are used where they still accurately teach the current feature. Detailed numbered capture locations remain only for newer or materially changed UI.
 
 ## 1. Introduction
 
@@ -97,15 +97,11 @@ The row controls do not create a second Bases rule model. Bases reuses the same 
 
 ### Screenshot 02 — Creating a new rule group
 
-> **Screenshot location**
->
-> Suggested file: `assets/User Guide Images/metadata-visuals-02-create-rule.png`.
->
-> Capture the Rules selector with a known metadata field selected and the **Add rule** button visible. Include enough of the page to show that this is the top-level Rules area. Do not open the selector list or cover the button with a tooltip.
+![Metadata Visuals Rules header with the field selector and Add rule button](assets/User%20Guide%20Images/screenshot-02-add-rule-header.png)
 
-**Suggested caption:** _Add rule creates a new group for a metadata field; it does not add a value to an existing group._
+**Caption:** _Add rule creates a group for a metadata field; it does not add a value to an existing group._
 
-**What this screenshot shows:** The field selector is for choosing the group’s field. Use it when the field itself has no group yet.
+**What this screenshot shows:** The field selector and **Add rule** button remain the entry point for a new group. The screenshot is intentionally focused on those controls; the current global settings above the Rules area are documented in Screenshot 01.
 
 ### Screenshot 03 — Expanded rule group
 
@@ -194,15 +190,11 @@ Leading status emoji are ignored for matching. For compatibility, `To Do` and `�
 
 ### Screenshot 06 — Normal note Properties colouring
 
-> **Screenshot location**
->
-> Suggested file: `assets/User Guide Images/metadata-visuals-06-note-properties.png`.
->
-> Capture a note’s normal Properties section with at least one matching coloured value and its field name visible. Keep adjacent non-matching values visible if possible. Do not show an editing cursor, dropdown, or modal over the value.
+![Normal Obsidian Properties with coloured Metadata Visuals values for Country, Editing Status, and Importance](assets/User%20Guide%20Images/screenshot-08-properties-colouring.png)
 
-**Suggested caption:** _Normal note Properties use the same field/value rules as the rest of Metadata Visuals._
+**Caption:** _Normal note Properties use the same field/value rules as the rest of Metadata Visuals._
 
-**What this screenshot shows:** The colour applies to the value, while the Property name remains understandable and native.
+**What this screenshot shows:** Several matching values are coloured while their Property names remain native. The image demonstrates that a value is matched with its own field rather than every occurrence of similar visible text.
 
 ### 6.2 Live changes
 
@@ -214,17 +206,15 @@ Changing frontmatter, a rule value, or a rule colour refreshes visible Propertie
 
 Choose the group in **File Explorer field**. For a matching markdown note, the rule can show its Shape as an icon and colour the note name according to the row’s **Icon** and **Name** controls. Only rules from that selected field are used here; Properties and Bases can still use all groups.
 
-### Screenshot 07 — File Explorer colouring
+### Screenshot 07 — File Explorer colouring and folder controls
 
-> **Screenshot location**
->
-> Suggested file: `assets/User Guide Images/metadata-visuals-07-file-explorer.png`.
->
-> Capture File Explorer note rows with matching coloured names and, if enabled, icons. Include the selected field in settings as an inset or nearby panel when possible. Do not show a context menu over the filenames.
+![File Explorer notes and folder coloured with Metadata Visuals icons and names](assets/User%20Guide%20Images/screenshot-09-smart-folder-inheritance.png)
 
-**Suggested caption:** _The selected File Explorer field is the single source of note-name and icon visuals._
+![Metadata Visuals folder context menu with smart-folder and bulk-update actions](assets/User%20Guide%20Images/screenshot-10-folder-context-menu.png)
 
-**What this screenshot shows:** It demonstrates why File Explorer chooses one field rather than combining every matching group.
+**Caption:** _The selected File Explorer field supplies note-name and icon visuals; enabled folders use the same source field._
+
+**What this screenshot shows:** The first image shows File Explorer rows carrying coloured names and icons. The second shows the folder-level Metadata Visuals menu used to enable or disable smart-folder behaviour and access bulk updates. These behaviours remain relevant even though their global configuration is now in the settings shown by Screenshot 01.
 
 ### 7.2 Folder behaviour
 
@@ -457,4 +447,4 @@ Include your Obsidian version, plugin version, the affected surface (Properties,
 | Remove one value | Row **Del** |
 | Remove an entire field group | Group **Delete rule** |
 
-The older screenshots presently stored in `assets/User Guide Images/` are retained as repository assets but are not embedded here because several predate the current settings layout and rule model. Replace them with the numbered captures above rather than relying on outdated controls or paths.
+The existing assets in `assets/User Guide Images/` are retained for reference. Images restored above still match the feature they demonstrate; images showing removed per-rule destination toggles or pre-Bases settings remain intentionally unembedded. Capture the remaining numbered gaps with the current UI rather than relying on those outdated controls.
