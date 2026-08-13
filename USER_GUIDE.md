@@ -16,7 +16,9 @@ This guide is the detailed companion to the [README](README.md).
 - [Note Properties](#6-note-properties)
 - [File Explorer and folders](#7-file-explorer-and-folders)
 - [Obsidian Bases](#8-obsidian-bases)
+- [Practical workflows](#9-practical-workflows)
 - [Troubleshooting](#10-troubleshooting)
+- [Limitations](#11-limitations)
 - [Reporting bugs and requesting features](#12-reporting-bugs-and-requesting-features)
 
 ## 1. Introduction
@@ -124,6 +126,12 @@ Use the field selector and **Add rule** to create a new group.
 
 The `status` header shows its three labels above rows for Complete, Review, and Draft. Each row represents one value. **Drag** changes order; **Value** sets the matched frontmatter value; **Shape**, **Colour**, **Icon**, and **Name** control File Explorer presentation; and **Target** limits that presentation to Notes, Folders, or Both. **Preview** summarises the current settings, **Del** removes a label, and **Delete rule** removes the whole field group. **Add label** appends a value only to the current group.
 
+### 3.3 Matching, field identity, and precedence
+
+Rules match a field and value together. Field matching ignores case, so `Status`, `status`, and `STATUS` identify the same frontmatter property without changing how that key is stored or displayed. Values are compared after surrounding whitespace and supported leading status emoji are ignored; for example, `To Do` and `🔴 To Do` are compatible values.
+
+If more than one rule matches the same field/value pair, the first matching rule in the configured order wins everywhere Metadata Visuals applies rules. For example, if a `Status` / `Draft` rule coloured red appears before an otherwise identical blue rule, Draft uses red. Drag the relevant label to change that precedence; Metadata Visuals does not choose a result based on the current view, row position, or the visible text alone.
+
 ## 4. Creating and maintaining rules
 
 ### 4.1 Creating a rule group
@@ -219,7 +227,9 @@ The File Explorer can show coloured names and icons. Its folder menu enables or 
 
 ### 7.2 Folder behaviour
 
-Enable a folder from its File Explorer context menu, then turn on **Colour enabled folders**. Folder colouring uses the selected File Explorer field and its compatible folder-targeted rules. For recognised Editing Status workflows, enabled folders can inherit an aggregate status from descendant notes; a folder itself can be disabled again from the same context menu.
+Enable a folder from its File Explorer context menu, then turn on **Colour enabled folders**. Folder colouring uses the selected File Explorer field and compatible folder-targeted rules. A Smart Folder recognises an Editing Status-style group only when it includes `To Do`, `In Progress`, and `Done` labels. It evaluates matching descendant notes: all To Do notes produce To Do, all Done notes produce Done, and any explicit In Progress note—or a mix of To Do and Done—produces In Progress. Folder notes and direct-child Dashboard notes are excluded so a folder’s summary note does not colour the folder itself.
+
+Smart Folders use the same first-match rule precedence and case-insensitive field matching as the rest of Metadata Visuals. Disable a folder again from the same context menu when it should return to native File Explorer behaviour.
 
 ### 7.3 Bulk updates
 
