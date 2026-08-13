@@ -18,6 +18,10 @@ import {
 	MetadataVisualRule,
 	MetadataVisualRuleTarget,
 } from './types';
+import {
+	getMetadataPropertyValue,
+	metadataRuleFieldsMatch,
+} from './services/metadata-rule-values';
 
 const ICON_OPTIONS = [
 	'circle',
@@ -185,10 +189,9 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 		const actionsEl = containerEl.createDiv('metadata-visuals-actions');
 		const actionsTextEl = actionsEl.createDiv('metadata-visuals-actions-text');
 		const actionsControlsEl = actionsEl.createDiv('metadata-visuals-actions-controls');
-		const existingGroupFields = new Set(
-			Array.from(this.groupRulesByField().keys()),
-		);
-		const availableNewFields = fields.filter((field) => !existingGroupFields.has(field));
+		const existingGroupFields = Array.from(this.groupRulesByField().keys());
+		const availableNewFields = fields.filter((field) => !existingGroupFields
+			.some((existingField) => metadataRuleFieldsMatch(existingField, field)));
 		let selectedNewField = '';
 		let addRuleButtonEl: HTMLButtonElement | null = null;
 
@@ -228,14 +231,12 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 				}
 
 				const importResult = await this.importFieldDefinitions();
-				const existingFields = new Set(
-					Array.from(this.groupRulesByField().keys())
-						.filter((field) => field !== selectedNewField),
-				);
+				const existingFields = Array.from(this.groupRulesByField().keys())
+					.filter((field) => !metadataRuleFieldsMatch(field, selectedNewField));
 				const refreshedFields = this.getKnownMetadataFields()
-					.filter((field) => !existingFields.has(field));
+					.filter((field) => !existingFields.some((existingField) => metadataRuleFieldsMatch(existingField, field)));
 
-				if (!refreshedFields.includes(selectedNewField)) {
+				if (!refreshedFields.some((field) => metadataRuleFieldsMatch(field, selectedNewField))) {
 					selectedNewField = '';
 					this.refreshSettings();
 					return;
@@ -975,9 +976,13 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 		existingRules: MetadataVisualRule[] = [],
 	): MetadataVisualRule[] {
 		const values = this.getRuleValuesForField(field);
-		const existingRulesByValue = new Map(
-			existingRules.map((rule) => [this.normalizeStatusValue(rule.value), rule]),
-		);
+		const existingRulesByValue = new Map<string, MetadataVisualRule>();
+		for (const rule of existingRules) {
+			const normalizedValue = this.normalizeStatusValue(rule.value);
+			if (!existingRulesByValue.has(normalizedValue)) {
+				existingRulesByValue.set(normalizedValue, rule);
+			}
+		}
 
 		if (values.length === 0) {
 			const existingBlankRule = existingRulesByValue.get('');
@@ -1044,7 +1049,8 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 	 * Returns the plugin-owned allowed values for a field.
 	 */
 	private getAllowedValues(field: string): string[] {
-		return this.plugin.settings.allowedValues[field] ?? [];
+		return Object.entries(this.plugin.settings.allowedValues)
+			.find(([storedField]) => metadataRuleFieldsMatch(storedField, field))?.[1] ?? [];
 	}
 
 	/**
@@ -1067,17 +1073,19 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 	 * present in any note frontmatter.
 	 */
 	private getKnownMetadataFields(): string[] {
-		const fields = new Set<string>(this.getFrontmatterFields());
+		const fields = this.getFrontmatterFields();
 
 		for (const field of Object.keys(this.plugin.settings.allowedValues)) {
 			const normalizedField = field.trim();
 
 			if (normalizedField) {
-				fields.add(normalizedField);
+				if (!fields.some((existingField) => metadataRuleFieldsMatch(existingField, normalizedField))) {
+					fields.push(normalizedField);
+				}
 			}
 		}
 
-		return Array.from(fields).sort((a, b) => a.localeCompare(b));
+		return fields.sort((a, b) => a.localeCompare(b));
 	}
 
 	/**
@@ -1101,16 +1109,18 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 		let changed = false;
 
 		for (const [field, values] of definitions) {
-			const existingValues = this.plugin.settings.allowedValues[field] ?? [];
+			const storedField = Object.keys(this.plugin.settings.allowedValues)
+				.find((existingField) => metadataRuleFieldsMatch(existingField, field)) ?? field;
+			const existingValues = this.plugin.settings.allowedValues[storedField] ?? [];
 			const mergedValues = this.sortMetadataValues(
 				this.deduplicateValues([...existingValues, ...values])
 					.filter((value) => value !== ''),
 			);
-			const shouldStoreField = !(field in this.plugin.settings.allowedValues)
+			const shouldStoreField = !(storedField in this.plugin.settings.allowedValues)
 				|| existingValues.join('\u0000') !== mergedValues.join('\u0000');
 
 			if (shouldStoreField) {
-				this.plugin.settings.allowedValues[field] = mergedValues;
+				this.plugin.settings.allowedValues[storedField] = mergedValues;
 				changed = true;
 			}
 		}
@@ -1269,12 +1279,13 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 		for (const file of this.app.vault.getMarkdownFiles()) {
 			const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter;
 
-			if (!frontmatter || !(field in frontmatter)) {
+			const value = getMetadataPropertyValue(frontmatter, field);
+			if (value === undefined) {
 				continue;
 			}
 
-			for (const value of this.getNormalizedMetadataValues(frontmatter[field])) {
-				values.add(value);
+			for (const normalizedValue of this.getNormalizedMetadataValues(value)) {
+				values.add(normalizedValue);
 			}
 		}
 
@@ -1346,10 +1357,13 @@ export class MetadataVisualsSettingsTab extends PluginSettingTab {
 
 		for (const rule of this.plugin.settings.rules) {
 			const field = rule.field || 'Editing Status';
-			const rules = groups.get(field) ?? [];
+			const existingGroup = Array.from(groups.entries())
+				.find(([existingField]) => metadataRuleFieldsMatch(existingField, field));
+			const groupField = existingGroup?.[0] ?? field;
+			const rules = existingGroup?.[1] ?? [];
 
 			rules.push(rule);
-			groups.set(field, rules);
+			groups.set(groupField, rules);
 		}
 
 		return groups;

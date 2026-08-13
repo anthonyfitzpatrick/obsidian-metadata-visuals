@@ -9,9 +9,15 @@ import type { App } from 'obsidian';
 import { MetadataRuleMatcher } from './metadata-rule-matcher';
 import { MetadataVisualRule } from '../types';
 import {
+	getMetadataPropertyValue,
+	metadataRuleFieldsMatch,
+	normalizeMetadataRuleField,
+} from './metadata-rule-values';
+import {
 	collectFileExplorerTitlePaths,
 	FILE_TITLE_SELECTOR,
 	FOLDER_TITLE_SELECTOR,
+	getFirstSmartFolderRulesByValue,
 	getSmartFolderAggregateStatus,
 } from './file-explorer-refresh';
 
@@ -502,7 +508,10 @@ export class FileExplorerIconRenderer {
 
 		for (const file of this.app.vault.getMarkdownFiles()) {
 			const status = this.getMatchedStatus(
-				this.app.metadataCache.getFileCache(file)?.frontmatter?.[editingStatusRules.field],
+				getMetadataPropertyValue(
+					this.app.metadataCache.getFileCache(file)?.frontmatter,
+					editingStatusRules.field,
+				),
 			);
 			if (!status) {
 				continue;
@@ -540,8 +549,8 @@ export class FileExplorerIconRenderer {
 		field: string;
 		rulesByValue: Map<string, MetadataVisualRule>;
 	} | null {
-		const groups = new Map<string, MetadataVisualRule[]>();
-		const smartFolderFields = new Set(this.getSmartFolderFields());
+		const groups = new Map<string, { field: string; rules: MetadataVisualRule[] }>();
+		const smartFolderFields = this.getSmartFolderFields();
 
 		for (const rule of this.getRules()) {
 			if (rule.target === 'notes') {
@@ -553,21 +562,18 @@ export class FileExplorerIconRenderer {
 				continue;
 			}
 
-			if (!smartFolderFields.has(field)) {
+			if (!smartFolderFields.some((smartFolderField) => metadataRuleFieldsMatch(smartFolderField, field))) {
 				continue;
 			}
 
-			const rules = groups.get(field) ?? [];
-			rules.push(rule);
-			groups.set(field, rules);
+			const fieldKey = normalizeMetadataRuleField(field);
+			const group = groups.get(fieldKey) ?? { field, rules: [] };
+			group.rules.push(rule);
+			groups.set(fieldKey, group);
 		}
 
-		for (const [field, rules] of groups) {
-			const rulesByValue = new Map<string, MetadataVisualRule>();
-
-			for (const rule of rules) {
-				rulesByValue.set(this.normalizeStatusValue(rule.value), rule);
-			}
+		for (const { field, rules } of groups.values()) {
+			const rulesByValue = getFirstSmartFolderRulesByValue(rules);
 
 			if (
 				rulesByValue.has(STATUS_TODO)
@@ -602,7 +608,10 @@ export class FileExplorerIconRenderer {
 				continue;
 			}
 
-			const value: unknown = this.app.metadataCache.getFileCache(file)?.frontmatter?.[field];
+			const value = getMetadataPropertyValue(
+				this.app.metadataCache.getFileCache(file)?.frontmatter,
+				field,
+			);
 			const matchedStatus = this.getMatchedStatus(value);
 
 			if (matchedStatus) {

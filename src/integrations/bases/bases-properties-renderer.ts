@@ -1,7 +1,7 @@
 import type { App } from 'obsidian';
 
 import { MetadataVisualRule } from '../../types';
-import { metadataRuleFieldsMatch, metadataRuleValueMatches } from '../../services/metadata-rule-values';
+import { findMatchingMetadataRule } from '../../services/metadata-rule-matcher';
 import { BasesDomAdapter } from './bases-dom-adapter';
 
 const BASES_COLOUR_CLASS = 'metadata-visuals-bases-coloured';
@@ -164,17 +164,7 @@ export class BasesPropertiesRenderer {
 	}
 
 	private findMatchingRule(field: string, value: string): MetadataVisualRule | null {
-		for (const rule of this.getRules()) {
-			if (!metadataRuleFieldsMatch(rule.field, field) || rule.value.trim() === '') {
-				continue;
-			}
-
-			if (metadataRuleValueMatches(value, rule.value)) {
-				return rule;
-			}
-		}
-
-		return null;
+		return findMatchingMetadataRule(this.getRules(), field, value);
 	}
 
 	private applyColour(element: HTMLElement, color: string): void {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { BasesDomAdapter } from '../src/integrations/bases/bases-dom-adapter';
+import { findMatchingMetadataRule } from '../src/services/metadata-rule-matcher';
 import {
 	metadataRuleFieldsMatch,
-	metadataRuleValueMatches,
 } from '../src/services/metadata-rule-values';
 import { makeCardProperty, makeTableProperty } from './bases-fixtures';
 
@@ -16,6 +16,12 @@ describe('Bases property identity', () => {
 
 	it('resolves note.Stage to Stage', () => {
 		expect(adapter.resolvePropertyTarget(makeTableProperty('note.Stage', 'Draft'))?.field).toBe('Stage');
+	});
+
+	it('preserves display casing while allowing mixed-case property identity matching', () => {
+		const target = adapter.resolvePropertyTarget(makeTableProperty('note.StAtUs', 'Draft'));
+		expect(target?.field).toBe('StAtUs');
+		expect(metadataRuleFieldsMatch(target?.field ?? '', 'status')).toBe(true);
 	});
 
 	it('resolves hyphenated note property names', () => {
@@ -230,9 +236,32 @@ describe('Bases List safeguard and field/value isolation', () => {
 			{ field: 'publication-state', value: 'Draft', color: 'purple' },
 		];
 		const target = adapter.resolvePropertyTarget(makeTableProperty('note.Stage', 'Draft'));
-		const rule = rules.find((candidate) => target
-			&& metadataRuleFieldsMatch(candidate.field, target.field)
-			&& metadataRuleValueMatches(target.valueEl.textContent, candidate.value));
+		const rule = target
+			? findMatchingMetadataRule(rules.map((candidate, index) => ({
+				id: String(index),
+				icon: 'tag',
+				colourFilename: true,
+				showIcon: true,
+				target: 'both' as const,
+				...candidate,
+			})), target.field, target.valueEl.textContent)
+			: null;
 		expect(rule?.color).toBe('blue');
+	});
+
+	it('uses the first configured duplicate rule for a Table property', () => {
+		const target = adapter.resolvePropertyTarget(makeTableProperty('note.Status', 'Draft'));
+		const first = { id: 'first', field: 'status', value: 'Draft', color: 'red', icon: 'tag', colourFilename: true, showIcon: true, target: 'both' as const };
+		const second = { ...first, id: 'second', color: 'blue' };
+		expect(findMatchingMetadataRule([first, second], target?.field ?? '', target?.valueEl.textContent)?.id).toBe('first');
+		expect(findMatchingMetadataRule([second, first], target?.field ?? '', target?.valueEl.textContent)?.id).toBe('second');
+	});
+
+	it('uses the first configured duplicate rule for a Card property', () => {
+		const target = adapter.resolvePropertyTarget(makeCardProperty('note.status', 'Draft'));
+		const first = { id: 'first', field: 'Status', value: 'Draft', color: 'red', icon: 'tag', colourFilename: true, showIcon: true, target: 'both' as const };
+		const second = { ...first, id: 'second', color: 'blue' };
+		expect(findMatchingMetadataRule([first, second], target?.field ?? '', target?.valueEl.textContent)?.id).toBe('first');
+		expect(findMatchingMetadataRule([second, first], target?.field ?? '', target?.valueEl.textContent)?.id).toBe('second');
 	});
 });

@@ -8,7 +8,9 @@ import type {
 } from 'obsidian';
 
 import { MetadataVisualRule } from '../types';
+import { findMatchingMetadataRule } from './metadata-rule-matcher';
 import {
+	getMetadataPropertyValue,
 	metadataRuleValueMatches,
 	normalizeMetadataRuleField,
 	normalizeMetadataRuleValue,
@@ -20,6 +22,40 @@ const REFRESH_DELAY_MS = 50;
 interface AppliedStyle {
 	appliedColor: string;
 	previousColor: string;
+}
+
+/**
+ * Returns the configured rules that should colour visible Properties values.
+ * Each distinct field/value pair keeps only its first matching configured rule
+ * while different values in the same multi-value property remain eligible.
+ */
+export function getFirstMatchingMetadataPropertyRules(
+	rules: Iterable<MetadataVisualRule>,
+	frontmatter: Record<string, unknown> | null | undefined,
+): MetadataVisualRule[] {
+	const selectedRules: MetadataVisualRule[] = [];
+	const resolvedRuleKeys = new Set<string>();
+	const configuredRules = Array.from(rules);
+
+	for (const rule of configuredRules) {
+		const field = rule.field.trim();
+		const expectedValue = rule.value.trim();
+		const ruleKey = `${normalizeMetadataRuleField(field)}\u0000${normalizeMetadataRuleValue(expectedValue)}`;
+		if (field === '' || expectedValue === '' || resolvedRuleKeys.has(ruleKey)) {
+			continue;
+		}
+
+		const actualValue = getMetadataPropertyValue(frontmatter, field);
+		const match = findMatchingMetadataRule([rule], field, actualValue);
+		if (!match) {
+			continue;
+		}
+
+		resolvedRuleKeys.add(ruleKey);
+		selectedRules.push(match);
+	}
+
+	return selectedRules;
 }
 
 /**
@@ -148,14 +184,7 @@ export class MetadataPropertiesRenderer {
 	 * frontmatter value.
 	 */
 	private getMatchingRules(cache: CachedMetadata): MetadataVisualRule[] {
-		return this.getRules().filter((rule) => {
-			const field = rule.field.trim();
-			const expectedValue = rule.value.trim();
-
-			return field !== ''
-				&& expectedValue !== ''
-				&& this.valueMatches(cache.frontmatter?.[field], expectedValue);
-		});
+		return getFirstMatchingMetadataPropertyRules(this.getRules(), cache.frontmatter);
 	}
 
 	/**
