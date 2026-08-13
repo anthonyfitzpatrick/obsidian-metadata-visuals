@@ -1,7 +1,7 @@
 {
 	"id": "metadata-visuals",
 	"name": "Metadata Visuals",
-	"version": "0.1.6",
+	"version": "0.1.7",
 	"minAppVersion": "1.12.7",
 	"description": "Metadata-driven labels, colours, icons, smart folders, bulk updates and workflow visualisation.",
 	"author": "Anthony Fitzpatrick",

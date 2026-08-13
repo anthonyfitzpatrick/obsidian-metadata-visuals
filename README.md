@@ -40,6 +40,8 @@ stage / Draft              → blue
 publication-state / Draft  → purple
 ```
 
+Field names are matched case-insensitively, so `Status`, `status`, and `STATUS` identify the same property without changing its stored spelling. If duplicate rules match the same field/value pair, the first configured rule wins; reorder the rules to change that result.
+
 ## Rule configuration
 
 - Grouped rule editor with editable values, drag reordering, previews, and per-label deletion.
