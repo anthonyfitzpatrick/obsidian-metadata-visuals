@@ -124,15 +124,17 @@ For example, if `status` has Complete and Review, expand it, select **Add label*
 
 ### Screenshot 04 — Add label workflow
 
-> **Screenshot location**
->
-> Suggested file: `assets/User Guide Images/metadata-visuals-04-add-label-workflow.png`.
->
-> Capture a before/after comparison of an expanded group changing from two labels to three, with the new `Draft` row visible and editable. Show **Add label** in the before state or as an inset. Do not obscure the Value field or label count.
+**Before — existing group with two labels**
 
-**Suggested caption:** _Add label adds one value to the current group and immediately uses the standard row editor._
+![Status group with two labels, Complete and Review, and Add label visible](assets/User%20Guide%20Images/metadata-visuals-04-add-label-before.png)
 
-**What this screenshot shows:** Users can restore a deleted value or create a new one without recreating the field group.
+**After — Draft added as a third label**
+
+![Status group with three labels, including Draft configured red, and Add label visible](assets/User%20Guide%20Images/metadata-visuals-04-add-label-after.png)
+
+_Add label adds a new editable value to an existing field group without recreating the group._
+
+**What this screenshot shows:** The `status` group starts with Complete and Review. Selecting **Add label** creates a third editable row in the same group. After entering Draft and configuring its visual settings, the group contains three labels while the existing Complete and Review rules remain unchanged.
 
 ### 4.3 Editing, reordering, and deleting labels
 
