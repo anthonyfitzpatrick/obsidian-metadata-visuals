@@ -252,15 +252,11 @@ Standard Obsidian Base embeds, such as `![[Example.base]]`, are supported in Rea
 
 ### Screenshot 10 — Bases toggle
 
-> **Screenshot location**
->
-> Suggested file: `assets/User Guide Images/metadata-visuals-10-bases-toggle.png`.
->
-> Capture **Colour properties in Bases** in the global settings, preferably with a supported Base visible beside or below the settings if practical. Make the toggle state clear. Do not obscure the label with a tooltip.
+![Metadata Visuals settings with Colour properties in Bases enabled](assets/User%20Guide%20Images/metadata-visuals-10-bases-toggle.png)
 
-**Suggested caption:** _This one setting enables or removes Bases colouring while reusing the same Metadata Visuals rules._
+**Caption:** _This global setting enables or removes Bases colouring while reusing the same Metadata Visuals rules._
 
-**What this screenshot shows:** ON colours compatible Table/Card values; OFF restores those Base values to their native appearance.
+**What this screenshot shows:** With **Colour properties in Bases** enabled, compatible Table and Card values use the colours defined by existing Metadata Visuals rules. Turning it off removes Metadata Visuals colouring from Bases and restores their native appearance without changing or deleting the rules.
 
 ### 8.5 Sorting, filtering, and large Bases
 
