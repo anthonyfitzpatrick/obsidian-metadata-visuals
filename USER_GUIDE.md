@@ -284,15 +284,11 @@ Native Bases **List view is intentionally unsupported**. Obsidian does not expos
 
 ### Screenshot 13 — Multiple/large Bases
 
-> **Screenshot location**
->
-> Suggested file: `assets/User Guide Images/metadata-visuals-13-multiple-or-large-bases.png`.
->
-> Capture either two visible supported Bases at once or a large Table/Card Base with many coloured results. Make the Base view type visible. Do not include List view or unrelated panes that hide the evidence.
+![Large native Obsidian Bases Table showing repeated property-specific Metadata Visuals colours](assets/User%20Guide%20Images/metadata-visuals-13-multiple-or-large-bases.png)
 
-**Suggested caption:** _Metadata Visuals refreshes each visible compatible Base as it renders._
+**Caption:** _Metadata Visuals refreshes each visible compatible Base as it renders._
 
-**What this screenshot shows:** The feature is not limited to one small standalone Base.
+**What this screenshot shows:** A 35-result native Table demonstrates that Bases colouring is not limited to a small standalone example. Repeated Complete, Draft, and Review records retain their correct Status colours, while Draft under Stage remains blue and Draft under publication-state remains purple. Unmatched values such as Editing and Finished remain native. This demonstrates that visible results continue to be evaluated according to their own property and value as a larger Base is rendered.
 
 ### 8.7 Unsupported or ambiguous property types
 
