@@ -95,6 +95,15 @@ export class BasesDomAdapter {
 	 * value, or one simple link, is also safe to colour without rewriting DOM.
 	 */
 	private getScalarValueElement(valueRoot: HTMLElement): HTMLElement | null {
+		const text = valueRoot.textContent?.trim() ?? '';
+		if (!text || valueRoot.querySelector('input, textarea, select, button')) {
+			return null;
+		}
+
+		if (valueRoot.matches(CARD_RENDERED_VALUE_SELECTOR) && valueRoot.querySelector('.value-list-container')) {
+			return this.getSingleCardValueListElement(valueRoot, text);
+		}
+
 		const pills = Array.from(valueRoot.querySelectorAll<HTMLElement>('.multi-select-pill'));
 		if (pills.length > 1) {
 			return null;
@@ -110,12 +119,6 @@ export class BasesDomAdapter {
 			const label = labels.length === 1 ? labels[0] : null;
 
 			return label && label.textContent?.trim() ? label : null;
-		}
-
-		const text = valueRoot.textContent?.trim() ?? '';
-
-		if (!text || valueRoot.querySelector('input, textarea, select, button')) {
-			return null;
 		}
 
 		if (valueRoot.childElementCount === 0) {
@@ -138,6 +141,36 @@ export class BasesDomAdapter {
 		}
 
 		return child;
+	}
+
+	/** Returns the one safe native Card list value, rejecting every mixed or multi-value shape. */
+	private getSingleCardValueListElement(valueRoot: HTMLElement, valueText: string): HTMLElement | null {
+		const valueLists = Array.from(valueRoot.querySelectorAll<HTMLElement>('.value-list-container'));
+		if (valueRoot.childElementCount !== 1 || valueLists.length !== 1) {
+			return null;
+		}
+
+		const valueList = valueLists[0];
+		if (!valueList || valueRoot.firstElementChild !== valueList || valueList.childElementCount !== 1) {
+			return null;
+		}
+
+		const valueElement = valueList.firstElementChild;
+		const valueElements = Array.from(valueList.querySelectorAll<HTMLElement>('.value-list-element'));
+		if (
+			!valueElement?.instanceOf(HTMLElement)
+			|| !valueElement.matches('.value-list-element')
+			|| valueElement.childElementCount !== 0
+			|| valueElements.length !== 1
+		) {
+			return null;
+		}
+
+		const elementText = valueElement.textContent?.trim() ?? '';
+		const listText = valueList.textContent?.trim() ?? '';
+		return elementText && elementText === listText && elementText === valueText
+			? valueElement
+			: null;
 	}
 
 }
