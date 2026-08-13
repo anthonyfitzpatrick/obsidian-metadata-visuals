@@ -218,15 +218,13 @@ Native Table view is supported for compatible `note.<field>` properties. Colours
 
 ### Screenshot 07 — Bases Table
 
-> **Screenshot location**
->
-> Suggested file: `assets/User Guide Images/metadata-visuals-07-bases-table.png`.
->
-> Capture a native Base in Table view with Status, Stage, and publication-state columns. A Draft row must visibly show Status / Draft red, Stage / Draft blue, and publication-state / Draft purple. Include headers and toolbar. Do not crop the field names or cover cells with menus.
+![Native Obsidian Base Table showing property-specific Metadata Visuals colours](assets/User%20Guide%20Images/metadata-visuals-07-bases-table.png)
 
-**Suggested caption:** _Metadata Visuals applies each Bases rule by property field and value, not by visible text alone._
+**Caption:**
+_Metadata Visuals applies each Bases rule by property field and value, not by visible text alone._
 
-**What this screenshot shows:** Identical `Draft` text can receive different colours in one row because every property is resolved separately.
+**What this screenshot shows:**
+The three-row example demonstrates property-specific matching clearly. `Complete` is green under Status and `Review` is orange under Status. Most importantly, the `Draft` row contains the same visible value in three different properties: Status / `Draft` is red, Stage / `Draft` is blue, and publication-state / `Draft` is purple. Metadata Visuals therefore resolves both the property field and its value rather than colouring every occurrence of the word `Draft` identically.
 
 ### 8.3 Card view
 
