@@ -244,15 +244,11 @@ Standard Obsidian Base embeds, such as `![[Example.base]]`, are supported in Rea
 
 ### Screenshot 09 — Embedded Base
 
-> **Screenshot location**
->
-> Suggested file: `assets/User Guide Images/metadata-visuals-09-embedded-base.png`.
->
-> Capture a Markdown note in Reading view containing an embedded Base in Card or Table view with coloured values. Show enough surrounding note context to prove it is embedded. Do not use Source mode or obscure cards with the embed menu.
+![Embedded Obsidian Base using Metadata Visuals property-specific colours](assets/User%20Guide%20Images/metadata-visuals-09-embedded-base.png)
 
-**Suggested caption:** _Embedded Bases reuse the same rules and property-specific colours as standalone Bases._
+**Caption:** _Embedded Bases reuse the same rules and property-specific colours as standalone Bases._
 
-**What this screenshot shows:** An embedded Base is still a native Base surface, not a separate rule destination.
+**What this screenshot shows:** The Base is rendered inside a normal Markdown note rather than opened as a standalone `.base` file. Metadata Visuals still resolves each property independently, so `Status / Draft` is red, `Stage / Draft` is blue, and `publication-state / Draft` is purple. No separate rule destination or embedded-Base configuration is required.
 
 ### Screenshot 10 — Bases toggle
 
