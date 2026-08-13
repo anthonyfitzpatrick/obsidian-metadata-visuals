@@ -380,15 +380,11 @@ Include your Obsidian version, plugin version, the affected surface (Properties,
 
 ### Screenshot 14 — Settings footer
 
-> **Screenshot location**
->
-> Suggested file: `assets/User Guide Images/metadata-visuals-14-plugin-info.png`.
->
-> Capture the Metadata Visuals footer/info card with the visible bug-report, feature-request, author/project, and support links. Do not show a browser window, account data, or unrelated settings panes.
+![Metadata Visuals settings footer showing project support and feedback links](assets/User%20Guide%20Images/metadata-visuals-14-plugin-info.png)
 
-**Suggested caption:** _The settings footer provides the project’s support and feedback links._
+**Caption:** _The settings footer provides the project’s support and feedback links._
 
-**What this screenshot shows:** It gives users a visual route to reporting a reproducible issue or suggesting an improvement.
+**What this screenshot shows:** The Metadata Visuals information card provides direct routes for reporting bugs, requesting features, visiting the project and author sites, and supporting development. The plugin version is also visible, making it easier for users to identify the version they are reporting an issue against.
 
 ## 13. Quick reference
 
