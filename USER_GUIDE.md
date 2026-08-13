@@ -268,15 +268,11 @@ Native Bases **List view is intentionally unsupported**. Obsidian does not expos
 
 ### Screenshot 11 — List limitation
 
-> **Screenshot location**
->
-> Suggested file: `assets/User Guide Images/metadata-visuals-11-list-view-limitation.png`.
->
-> Capture a native Bases List view containing values that would be coloured in Table/Card, shown intentionally in their native colours. Include a small annotation or nearby text identifying this as the List-view limitation. Do not present it as an error dialog or plugin failure.
+![Native Obsidian Bases List view intentionally retaining native value colours](assets/User%20Guide%20Images/metadata-visuals-11-list-view-limitation.png)
 
-**Suggested caption:** _List view remains native by design because its displayed values cannot be mapped safely to individual fields._
+**Caption:** _List view remains native by design because its displayed values cannot be mapped safely to individual fields._
 
-**What this screenshot shows:** This is an intentional correctness safeguard, not a broken toggle.
+**What this screenshot shows:** Values that receive Metadata Visuals colours in supported Table and Card views remain in Obsidian's native appearance in List view. The `Draft` record is the clearest example: its three visible `Draft` values remain native rather than receiving the red Status, blue Stage, and purple publication-state colours shown in supported views. This is an intentional correctness safeguard, not a broken toggle or rendering failure. Without reliable per-value property identity, Metadata Visuals avoids guessing which rule should apply.
 
 ### Screenshot 12 — Bases sorting/filtering
 
