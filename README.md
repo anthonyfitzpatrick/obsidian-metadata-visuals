@@ -109,6 +109,10 @@ For a complete first setup, see [Creating and maintaining rules](USER_GUIDE.md#4
 | **File Explorer field** | Chooses the one rule group used for File Explorer note names and icons. |
 | **Colour enabled folders** | Lets that selected field colour folders enabled from the File Explorer context menu. |
 
+## Compatibility
+
+Metadata Visuals requires Obsidian 1.12.7 or later and is not marked desktop-only in its plugin manifest. Bases is a native Obsidian feature whose rendered presentation can evolve between Obsidian versions; Metadata Visuals supports the compatible native Table and Card structures described in the User Guide.
+
 ## Documentation
 
 The [User Guide](USER_GUIDE.md) is the detailed reference for rule editing, Properties, the File Explorer, Bases, limitations, practical workflows, and troubleshooting.
@@ -127,6 +131,7 @@ Created by [Anthony Fitzpatrick](https://www.anthonyfitzpatrick.me/) at [Wolf 35
 
 ```bash
 npm install
+npm test
 npm run build
 npm run lint
 ```
