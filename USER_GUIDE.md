@@ -153,7 +153,7 @@ The `status` group starts with Complete and Review. **Add label** creates a thir
 
 ### 4.3 Editing, reordering, and deleting labels
 
-Edit the Value or any visual control directly in the row. Drag a row by **Drag** to change the group’s order. Use **Del** to delete only that value. Both deletion and reordering save immediately; deleting a new blank row leaves no placeholder behind. Duplicate values follow the existing rule order, so avoid duplicates unless you intentionally need that behaviour.
+Edit the Value or any visual control directly in the row. Drag a row by **Drag** to change the group’s order. Use **Del** to delete only that value. Both deletion and reordering save immediately; deleting a new blank row leaves no placeholder behind. If duplicate rules match the same field/value pair, the first configured rule wins, so reorder the rules to change the result.
 
 ### 4.4 Deleting a group
 
@@ -181,7 +181,7 @@ Enable **Colour properties in Bases** to reuse compatible existing rules in supp
 
 ### 6.1 How matching works
 
-With **Colour note metadata** enabled, Metadata Visuals matches the Property’s field and value against configured rules and colours the matching visible value. A rule for another field does not take over merely because the same text appears elsewhere.
+With **Colour note metadata** enabled, Metadata Visuals matches the Property’s field and value against configured rules and colours the matching visible value. Field-name matching is case-insensitive, so `Status`, `status`, and `STATUS` identify the same property without changing the stored key. A rule for another field does not take over merely because the same text appears elsewhere.
 
 Leading status emoji are ignored for matching. For compatibility, `To Do` and `🔴 To Do` are treated as the same value. The stored metadata is not rewritten merely for colouring.
 
