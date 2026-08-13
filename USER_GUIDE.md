@@ -276,15 +276,11 @@ Native Bases **List view is intentionally unsupported**. Obsidian does not expos
 
 ### Screenshot 12 — Bases sorting/filtering
 
-> **Screenshot location**
->
-> Suggested file: `assets/User Guide Images/metadata-visuals-12-bases-sorting-filtering.png`.
->
-> Capture a supported Base with its Sort or Filter interface visible and several correctly coloured values still visible. Keep property headers or card labels in frame. Do not cover every coloured value with the open menu.
+![Native Obsidian Bases Table with active filtering and correctly preserved Metadata Visuals colours](assets/User%20Guide%20Images/metadata-visuals-12-bases-sorting-filtering.png)
 
-**Suggested caption:** _Changing a Base’s order or filter does not change the property/value rule used for a visible result._
+**Caption:** _Changing a Base’s order or filter does not change the property/value rule used for a visible result._
 
-**What this screenshot shows:** Colours follow the rendered property values after Base interactions, not their original screen positions.
+**What this screenshot shows:** The Base has an active filter while supported property values retain their correct Metadata Visuals colours. `Status / Complete` remains green, `Status / Draft` remains red, `Stage / Draft` remains blue, `publication-state / Draft` remains purple, and `Status / Review` remains orange. Unmatched values such as `Editing` and `Finished` stay native. The colours follow each currently rendered property/value pair after filtering rather than a row’s original position or screen location.
 
 ### Screenshot 13 — Multiple/large Bases
 
