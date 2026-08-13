@@ -232,15 +232,11 @@ Native Card view is supported. Property labels remain native; only compatible va
 
 ### Screenshot 08 — Bases Card
 
-> **Screenshot location**
->
-> Suggested file: `assets/User Guide Images/metadata-visuals-08-bases-card.png`.
->
-> Capture Cards showing Complete Status green, Draft Status red, Draft Stage blue, Draft publication-state purple, and Review Status orange. Ensure the labels remain native. Do not show a card editor, hover controls, or open menu.
+![Native Obsidian Bases Card view showing property-specific Metadata Visuals colours](assets/User%20Guide%20Images/metadata-visuals-08-bases-card.png)
 
-**Suggested caption:** _Card view colours values only; labels and card presentation stay native to Obsidian._
+**Caption:** _Card view colours values only; labels and card presentation stay native to Obsidian._
 
-**What this screenshot shows:** It confirms both property isolation and the deliberately narrow styling scope.
+**What this screenshot shows:** The same visible value can use different colours when it belongs to different properties. In the Draft card, `Status / Draft` is red, `Stage / Draft` is blue, and `publication-state / Draft` is purple. `Complete` is green under Status and `Review` is orange under Status. Unmatched values such as `Editing` and `Finished` retain Obsidian's native styling. Property labels, card backgrounds, spacing, titles, and other Card UI remain native.
 
 ### 8.4 Embedded Bases and multiple Bases
 
