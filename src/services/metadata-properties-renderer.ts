@@ -57,6 +57,12 @@ export class MetadataPropertiesRenderer {
 		}
 
 		this.mutationObserver = new MutationObserver((mutations) => {
+			for (const mutation of mutations) {
+				for (const removedNode of Array.from(mutation.removedNodes)) {
+					this.releaseRemovedNode(removedNode);
+				}
+			}
+
 			if (mutations.some((mutation) => this.containsMetadataElement(mutation.target))) {
 				this.scheduleRefresh();
 			}
@@ -311,6 +317,21 @@ export class MetadataPropertiesRenderer {
 		valueEl.removeClass(PROPERTY_COLOUR_CLASS);
 		this.appliedStyles.delete(valueEl);
 		this.styledElements.delete(valueEl);
+	}
+
+	/** Releases ownership records for Properties nodes discarded by Obsidian. */
+	private releaseRemovedNode(node: Node): void {
+		if (node.nodeType !== Node.ELEMENT_NODE) {
+			return;
+		}
+
+		const element = node as HTMLElement;
+		if (element.hasClass(PROPERTY_COLOUR_CLASS)) {
+			this.restoreColour(element);
+		}
+		for (const valueEl of element.findAll(`.${PROPERTY_COLOUR_CLASS}`)) {
+			this.restoreColour(valueEl);
+		}
 	}
 
 	/**

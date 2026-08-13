@@ -61,9 +61,15 @@ export class FileExplorerIconRenderer {
 			return;
 		}
 
-		this.mutationObserver = new MutationObserver(() => {
+		this.mutationObserver = new MutationObserver((mutations) => {
 			if (this.suppressMutationRefresh) {
 				return;
+			}
+
+			for (const mutation of mutations) {
+				for (const removedNode of Array.from(mutation.removedNodes)) {
+					this.releaseRemovedNode(removedNode);
+				}
 			}
 
 			this.scheduleRefreshAll();
@@ -307,6 +313,21 @@ export class FileExplorerIconRenderer {
 		contentEl.removeClass(COLOURED_NAME_CLASS);
 		this.appliedStyles.delete(contentEl);
 		this.styledElements.delete(contentEl);
+	}
+
+	/** Releases ownership records for File Explorer nodes discarded by Obsidian. */
+	private releaseRemovedNode(node: Node): void {
+		if (node.nodeType !== Node.ELEMENT_NODE) {
+			return;
+		}
+
+		const element = node as HTMLElement;
+		if (element.hasClass(COLOURED_NAME_CLASS)) {
+			this.restoreNameColour(element);
+		}
+		for (const contentEl of element.findAll(`.${COLOURED_NAME_CLASS}`)) {
+			this.restoreNameColour(contentEl);
+		}
 	}
 
 	/**
