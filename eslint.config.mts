@@ -34,4 +34,18 @@ export default defineConfig(
 		},
 	},
 	...obsidianmd.configs.recommended,
+	{
+		files: [
+			'tests/**/*.ts',
+			'vitest.config.ts',
+		],
+		rules: {
+			'@microsoft/sdl/no-inner-html': 'off',
+			'no-unsanitized/property': 'off',
+			'obsidianmd/no-nodejs-modules': 'off',
+			'obsidianmd/no-static-styles-assignment': 'off',
+			'obsidianmd/prefer-create-el': 'off',
+			'obsidianmd/prefer-instanceof': 'off',
+		},
+	},
 );

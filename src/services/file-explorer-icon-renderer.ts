@@ -8,6 +8,12 @@ import type { App } from 'obsidian';
 
 import { MetadataRuleMatcher } from './metadata-rule-matcher';
 import { MetadataVisualRule } from '../types';
+import {
+	collectFileExplorerTitlePaths,
+	FILE_TITLE_SELECTOR,
+	FOLDER_TITLE_SELECTOR,
+	getSmartFolderAggregateStatus,
+} from './file-explorer-refresh';
 
 const ICON_CLASS = 'metadata-visuals-file-icon';
 const DECORATED_CLASS = 'metadata-visuals-file-has-icon';
@@ -16,9 +22,6 @@ const STATUS_TODO = 'To Do';
 const STATUS_IN_PROGRESS = 'In Progress';
 const STATUS_DONE = 'Done';
 const REFRESH_DELAY_MS = 50;
-const FILE_TITLE_SELECTOR = '.nav-file-title[data-path]';
-const FOLDER_TITLE_SELECTOR = '.nav-folder-title[data-path]';
-const EXPLORER_TITLE_SELECTOR = `${FILE_TITLE_SELECTOR}, ${FOLDER_TITLE_SELECTOR}`;
 
 interface AppliedStyle {
 	appliedColor: string;
@@ -400,28 +403,8 @@ export class FileExplorerIconRenderer {
 
 	/** Collects visible File Explorer paths from a mutation target or inserted subtree. */
 	private collectAffectedTitlePaths(node: Node): void {
-		const element = node.nodeType === Node.ELEMENT_NODE
-			? node as HTMLElement
-			: node.parentElement;
-		if (!element) {
-			return;
-		}
-
-		const titles: HTMLElement[] = [];
-		const containingTitle = element.closest<HTMLElement>(EXPLORER_TITLE_SELECTOR);
-		if (containingTitle) {
-			titles.push(containingTitle);
-		}
-		if (element.matches(EXPLORER_TITLE_SELECTOR)) {
-			titles.push(element);
-		}
-		titles.push(...Array.from(element.querySelectorAll<HTMLElement>(EXPLORER_TITLE_SELECTOR)));
-
-		for (const titleEl of titles) {
-			const path = titleEl.getAttr('data-path');
-			if (path) {
-				this.pendingPaths.add(path);
-			}
+		for (const path of collectFileExplorerTitlePaths(node)) {
+			this.pendingPaths.add(path);
 		}
 	}
 
@@ -713,31 +696,7 @@ export class FileExplorerIconRenderer {
 	 * progress even if no child note has the literal In Progress value.
 	 */
 	private getFolderStatus(statuses: string[]): string | null {
-		if (statuses.length === 0) {
-			return null;
-		}
-
-		const hasDone = statuses.includes(STATUS_DONE);
-		const hasTodo = statuses.includes(STATUS_TODO);
-		const hasInProgress = statuses.includes(STATUS_IN_PROGRESS);
-
-		if (hasInProgress) {
-			return STATUS_IN_PROGRESS;
-		}
-
-		if (hasDone && hasTodo) {
-			return STATUS_IN_PROGRESS;
-		}
-
-		if (hasDone && !hasTodo) {
-			return STATUS_DONE;
-		}
-
-		if (hasTodo && !hasDone) {
-			return STATUS_TODO;
-		}
-
-		return null;
+		return getSmartFolderAggregateStatus(statuses);
 	}
 
 	/**
