@@ -4,11 +4,19 @@
 
 # Metadata Visuals
 
-Metadata Visuals turns clean Obsidian metadata into useful visual cues. Create rules for a property value, then reuse those rules in note Properties, the File Explorer, enabled folders, and supported native Bases views—without putting colours or icons into your frontmatter.
+Metadata Visuals turns Obsidian frontmatter into clear visual cues without adding colours or icons to your stored metadata. Create a rule for a field and value, then reuse it in Properties, the File Explorer, enabled folders, and supported native Bases views.
 
-For detailed instructions, examples, screenshot plans, and troubleshooting, read the [Metadata Visuals User Guide](USER_GUIDE.md).
+<div align="center">
 
-## What Metadata Visuals does
+<img src="assets/User%20Guide%20Images/metadata-visuals-07-bases-table.png" alt="Obsidian Bases Table with property-specific Metadata Visuals colours">
+
+<em>Metadata Visuals applies rules by property and value, not by visible text alone.</em>
+
+</div>
+
+Read the [Metadata Visuals User Guide](USER_GUIDE.md) for setup, configuration, compatibility, limitations, and troubleshooting.
+
+## Highlights
 
 - Creates visual label rules for frontmatter fields and values.
 - Colours matching values in normal note **Properties**.
@@ -32,7 +40,7 @@ stage / Draft              → blue
 publication-state / Draft  → purple
 ```
 
-## Features
+## Rule configuration
 
 - Grouped rule editor with editable values, drag reordering, previews, and per-label deletion.
 - **Add rule** for a new metadata field group and **Add label** for another value in an existing group.
@@ -41,7 +49,7 @@ publication-state / Draft  → purple
 - Smart-folder enablement and bulk updates from the File Explorer context menu.
 - Optional local import of Metadata Menu Select values; Metadata Menu is not required for normal use.
 
-## Obsidian Bases support
+## Bases support
 
 Enable **Colour properties in Bases** to extend existing Metadata Visuals rules into compatible native Bases values. You do not create separate Bases rules.
 
@@ -57,7 +65,7 @@ Enable **Colour properties in Bases** to extend existing Metadata Visuals rules 
 | `formula.*` properties | No |
 | Ambiguous multi-value/list rendering | May remain native |
 
-List view is intentionally unsupported because Obsidian does not expose reliable property identity for each rendered value there. Metadata Visuals leaves it untouched rather than risk colouring the wrong value. See [Bases in the User Guide](USER_GUIDE.md#8-obsidian-bases).
+List view is intentionally unsupported because Obsidian does not expose reliable property identity for each rendered value. Metadata Visuals leaves it native rather than risk colouring the wrong value. See [Bases in the User Guide](USER_GUIDE.md#8-obsidian-bases).
 
 ## Installation
 
@@ -101,7 +109,7 @@ For a complete first setup, see [Creating and maintaining rules](USER_GUIDE.md#4
 
 ## Documentation
 
-The [User Guide](USER_GUIDE.md) covers rule editing, note Properties, File Explorer configuration, folders, bulk updates, supported Bases views, limitations, troubleshooting, practical workflows, and a complete screenshot-capture plan.
+The [User Guide](USER_GUIDE.md) is the detailed reference for rule editing, Properties, the File Explorer, Bases, limitations, practical workflows, and troubleshooting.
 
 ## Reporting bugs and requesting features
 

@@ -6,7 +6,18 @@
 
 Metadata Visuals turns frontmatter properties into consistent visual labels while keeping the stored metadata clean. One rule can colour a value in normal note Properties, the File Explorer, enabled folders, and compatible native Obsidian Bases views.
 
-This guide is the detailed companion to the [README](README.md). Existing screenshots are used where they still accurately teach the current feature. Detailed numbered capture locations remain only for newer or materially changed UI.
+This guide is the detailed companion to the [README](README.md).
+
+## Contents
+
+- [Installation and first launch](#2-installation-and-first-launch)
+- [Understanding Metadata Visuals rules](#3-understanding-metadata-visuals-rules)
+- [Global display settings](#5-global-display-settings)
+- [Note Properties](#6-note-properties)
+- [File Explorer and folders](#7-file-explorer-and-folders)
+- [Obsidian Bases](#8-obsidian-bases)
+- [Troubleshooting](#10-troubleshooting)
+- [Reporting bugs and requesting features](#12-reporting-bugs-and-requesting-features)
 
 ## 1. Introduction
 
@@ -57,13 +68,15 @@ Metadata Visuals works without Metadata Menu, Dataview, Templater, or Iconize. I
 
 Open **Settings → Metadata Visuals**. The global settings are at the top, followed by the Rules area and the information/footer card.
 
-### Screenshot 01 — Main Metadata Visuals settings overview
+<div align="center">
 
-![Metadata Visuals settings showing global display settings, Rules, and expanded label groups](assets/User%20Guide%20Images/metadata-visuals-01-settings-overview.png)
+<img src="assets/User%20Guide%20Images/metadata-visuals-01-settings-overview.png" alt="Metadata Visuals settings with global display controls and expanded rule groups">
 
-**Caption:** _Global display settings choose where existing rules appear; expanded groups show the labels that define each field/value visual._
+<em>Global display settings choose where existing rules appear; expanded groups define each field/value visual.</em>
 
-**What this screenshot shows:** The four global settings are visible above the Rules area. The expanded `status` and `stage` groups also show the label count, editable rule rows, and the group-local **Add label** action.
+</div>
+
+The global settings appear above the Rules area. Expanded `status` and `stage` groups show their label counts, editable rows, and the group-level **Add label** action.
 
 ### 2.3 Initial setup
 
@@ -91,21 +104,25 @@ A rule group represents one field. A `status` group might contain `Complete`, `D
 
 The row controls do not create a second Bases rule model. Bases reuses the same field/value rule and its Colour. Shape, Icon, Name, and Target describe File Explorer/folder presentation.
 
-### Screenshot 02 — Creating a new rule group
+<div align="center">
 
-![Metadata Visuals Rules header with the field selector and Add rule button](assets/User%20Guide%20Images/screenshot-02-add-rule-header.png)
+<img src="assets/User%20Guide%20Images/screenshot-02-add-rule-header.png" alt="Metadata Visuals Rules header with a field selector and Add rule button">
 
-**Caption:** _Add rule creates a group for a metadata field; it does not add a value to an existing group._
+<em>Add rule creates a group for a metadata field; it does not add a value to an existing group.</em>
 
-**What this screenshot shows:** The field selector and **Add rule** button remain the entry point for a new group. The screenshot is intentionally focused on those controls; the current global settings above the Rules area are documented in Screenshot 01.
+</div>
 
-### Screenshot 03 — Expanded rule group and label controls
+Use the field selector and **Add rule** to create a new group.
 
-![Expanded status rule group with three labels, editable rows, Delete rule, and Add label](assets/User%20Guide%20Images/metadata-visuals-03-expanded-rule-group.png)
+<div align="center">
 
-**Caption:** _An expanded group keeps all labels for one field together._
+<img src="assets/User%20Guide%20Images/metadata-visuals-03-expanded-rule-group.png" alt="Expanded status rule group with editable label controls">
 
-**What this screenshot shows:** The `status` header shows its three-label count above editable rows for Complete, Review, and Draft. Each row is one metadata value/label. Use **Drag** to reorder labels, **Value** to set the frontmatter value that is matched, **Shape** to choose the File Explorer icon shape, and **Colour** to select the rule’s visual colour. **Icon** controls whether the File Explorer icon is shown, while **Name** controls whether the File Explorer note/folder name is coloured or left native. **Target** limits File Explorer/folder behaviour to Notes, Folders, or Both; **Preview** combines the current shape, colour, icon, and name choices; and **Del** removes only that label. **Delete rule** removes the entire field group, whereas the group-local **Add label** button appends one new value row only to `status`.
+<em>An expanded group keeps all labels for one field together.</em>
+
+</div>
+
+The `status` header shows its three labels above rows for Complete, Review, and Draft. Each row represents one value. **Drag** changes order; **Value** sets the matched frontmatter value; **Shape**, **Colour**, **Icon**, and **Name** control File Explorer presentation; and **Target** limits that presentation to Notes, Folders, or Both. **Preview** summarises the current settings, **Del** removes a label, and **Delete rule** removes the whole field group. **Add label** appends a value only to the current group.
 
 ## 4. Creating and maintaining rules
 
@@ -122,19 +139,17 @@ Choose a known field in the top-level selector and select **Add rule**. Metadata
 
 For example, if `status` has Complete and Review, expand it, select **Add label**, enter `Draft`, and configure its colour. The count immediately changes from `2 labels` to `3 labels`. A new blank label is safe: it does not match empty or missing metadata until you enter a non-empty value.
 
-### Screenshot 04 — Add label workflow
+<div align="center">
 
-**Before — existing group with two labels**
+<img src="assets/User%20Guide%20Images/metadata-visuals-04-add-label-before.png" alt="Status rule group with Complete and Review labels before adding Draft">
 
-![Status group with two labels, Complete and Review, and Add label visible](assets/User%20Guide%20Images/metadata-visuals-04-add-label-before.png)
+<img src="assets/User%20Guide%20Images/metadata-visuals-04-add-label-after.png" alt="Status rule group with Draft added as a third label">
 
-**After — Draft added as a third label**
+<em>Before and after: Add label adds an editable value without recreating the field group.</em>
 
-![Status group with three labels, including Draft configured red, and Add label visible](assets/User%20Guide%20Images/metadata-visuals-04-add-label-after.png)
+</div>
 
-_Add label adds a new editable value to an existing field group without recreating the group._
-
-**What this screenshot shows:** The `status` group starts with Complete and Review. Selecting **Add label** creates a third editable row in the same group. After entering Draft and configuring its visual settings, the group contains three labels while the existing Complete and Review rules remain unchanged.
+The `status` group starts with Complete and Review. **Add label** creates a third editable row; after entering Draft and configuring its appearance, the existing rules remain unchanged.
 
 ### 4.3 Editing, reordering, and deleting labels
 
@@ -170,13 +185,15 @@ With **Colour note metadata** enabled, Metadata Visuals matches the Property’s
 
 Leading status emoji are ignored for matching. For compatibility, `To Do` and `🔴 To Do` are treated as the same value. The stored metadata is not rewritten merely for colouring.
 
-### Screenshot 05 — Normal note Properties colouring
+<div align="center">
 
-![Normal Obsidian Properties with coloured Metadata Visuals values for Country, Editing Status, and Importance](assets/User%20Guide%20Images/screenshot-08-properties-colouring.png)
+<img src="assets/User%20Guide%20Images/screenshot-08-properties-colouring.png" alt="Obsidian Properties with matching Metadata Visuals values coloured">
 
-**Caption:** _Normal note Properties use the same field/value rules as the rest of Metadata Visuals._
+<em>Normal note Properties use the same field/value rules as the rest of Metadata Visuals.</em>
 
-**What this screenshot shows:** Several matching values are coloured while their Property names remain native. The image demonstrates that a value is matched with its own field rather than every occurrence of similar visible text.
+</div>
+
+Matching values are coloured while Property names remain native. Each value is resolved against its own field rather than by visible text alone.
 
 ### 6.2 Live changes
 
@@ -188,15 +205,17 @@ Changing frontmatter, a rule value, or a rule colour refreshes visible Propertie
 
 Choose the group in **File Explorer field**. For a matching markdown note, the rule can show its Shape as an icon and colour the note name according to the row’s **Icon** and **Name** controls. Only rules from that selected field are used here; Properties and Bases can still use all groups.
 
-### Screenshot 06 — File Explorer colouring and folder controls
+<div align="center">
 
-![File Explorer notes and folder coloured with Metadata Visuals icons and names](assets/User%20Guide%20Images/screenshot-09-smart-folder-inheritance.png)
+<img src="assets/User%20Guide%20Images/screenshot-09-smart-folder-inheritance.png" alt="Obsidian File Explorer with Metadata Visuals colours and icons">
 
-![Metadata Visuals folder context menu with smart-folder and bulk-update actions](assets/User%20Guide%20Images/screenshot-10-folder-context-menu.png)
+<img src="assets/User%20Guide%20Images/screenshot-10-folder-context-menu.png" alt="Metadata Visuals File Explorer folder context menu">
 
-**Caption:** _The selected File Explorer field supplies note-name and icon visuals; enabled folders use the same source field._
+<em>The selected File Explorer field supplies note-name and icon visuals; enabled folders use the same source field.</em>
 
-**What this screenshot shows:** The first image shows File Explorer rows carrying coloured names and icons. The second shows the folder-level Metadata Visuals menu used to enable or disable smart-folder behaviour and access bulk updates. These behaviours remain relevant even though their global configuration is now in the settings shown by Screenshot 01.
+</div>
+
+The File Explorer can show coloured names and icons. Its folder menu enables or disables smart-folder behaviour and provides bulk updates.
 
 ### 7.2 Folder behaviour
 
@@ -216,79 +235,91 @@ Turn on **Colour properties in Bases** to extend existing rules into native Base
 
 Native Table view is supported for compatible `note.<field>` properties. Colours survive normal sorting, filtering, live metadata/rule updates, and large/virtualised Bases. Embedded Tables use the same rules.
 
-### Screenshot 07 — Bases Table
+<div align="center">
 
-![Native Obsidian Base Table showing property-specific Metadata Visuals colours](assets/User%20Guide%20Images/metadata-visuals-07-bases-table.png)
+<img src="assets/User%20Guide%20Images/metadata-visuals-07-bases-table.png" alt="Obsidian Bases Table with property-specific Metadata Visuals colours">
 
-**Caption:**
-_Metadata Visuals applies each Bases rule by property field and value, not by visible text alone._
+<em>Bases rules are applied by property and value, not by visible text alone.</em>
 
-**What this screenshot shows:**
-The three-row example demonstrates property-specific matching clearly. `Complete` is green under Status and `Review` is orange under Status. Most importantly, the `Draft` row contains the same visible value in three different properties: Status / `Draft` is red, Stage / `Draft` is blue, and publication-state / `Draft` is purple. Metadata Visuals therefore resolves both the property field and its value rather than colouring every occurrence of the word `Draft` identically.
+</div>
+
+`Complete` is green under Status and `Review` is orange under Status. The Draft row shows property-specific matching: Status / `Draft` is red, Stage / `Draft` is blue, and publication-state / `Draft` is purple.
 
 ### 8.3 Card view
 
 Native Card view is supported. Property labels remain native; only compatible value text receives the configured colour. Cards retain their native background, spacing, title, and controls. Scrolling/recycled cards re-evaluate their current field and value.
 
-### Screenshot 08 — Bases Card
+<div align="center">
 
-![Native Obsidian Bases Card view showing property-specific Metadata Visuals colours](assets/User%20Guide%20Images/metadata-visuals-08-bases-card.png)
+<img src="assets/User%20Guide%20Images/metadata-visuals-08-bases-card.png" alt="Obsidian Bases Card view with property-specific Metadata Visuals colours">
 
-**Caption:** _Card view colours values only; labels and card presentation stay native to Obsidian._
+<em>Card view colours values only; labels and card presentation remain native to Obsidian.</em>
 
-**What this screenshot shows:** The same visible value can use different colours when it belongs to different properties. In the Draft card, `Status / Draft` is red, `Stage / Draft` is blue, and `publication-state / Draft` is purple. `Complete` is green under Status and `Review` is orange under Status. Unmatched values such as `Editing` and `Finished` retain Obsidian's native styling. Property labels, card backgrounds, spacing, titles, and other Card UI remain native.
+</div>
+
+The same visible value can use different colours in different properties. In the Draft card, Status / `Draft` is red, Stage / `Draft` is blue, and publication-state / `Draft` is purple. Unmatched values such as Editing and Finished remain native.
 
 ### 8.4 Embedded Bases and multiple Bases
 
 Standard Obsidian Base embeds, such as `![[Example.base]]`, are supported in Reading view when they use Table or Card view. Multiple visible Base instances are supported and each refreshes independently as it renders, scrolls, filters, or changes view.
 
-### Screenshot 09 — Embedded Base
+<div align="center">
 
-![Embedded Obsidian Base using Metadata Visuals property-specific colours](assets/User%20Guide%20Images/metadata-visuals-09-embedded-base.png)
+<img src="assets/User%20Guide%20Images/metadata-visuals-09-embedded-base.png" alt="Embedded Obsidian Base in Reading view with Metadata Visuals colours">
 
-**Caption:** _Embedded Bases reuse the same rules and property-specific colours as standalone Bases._
+<em>Embedded Bases reuse the same rules and property-specific colours as standalone Bases.</em>
 
-**What this screenshot shows:** The Base is rendered inside a normal Markdown note rather than opened as a standalone `.base` file. Metadata Visuals still resolves each property independently, so `Status / Draft` is red, `Stage / Draft` is blue, and `publication-state / Draft` is purple. No separate rule destination or embedded-Base configuration is required.
+</div>
 
-### Screenshot 10 — Bases toggle
+An embedded Base is rendered inside a Markdown note rather than opened as a standalone `.base` file. It still resolves Status / `Draft`, Stage / `Draft`, and publication-state / `Draft` independently; no separate embedded-Base configuration is required.
 
-![Metadata Visuals settings with Colour properties in Bases enabled](assets/User%20Guide%20Images/metadata-visuals-10-bases-toggle.png)
+<div align="center">
 
-**Caption:** _This global setting enables or removes Bases colouring while reusing the same Metadata Visuals rules._
+<img src="assets/User%20Guide%20Images/metadata-visuals-10-bases-toggle.png" alt="Metadata Visuals settings with Colour properties in Bases enabled">
 
-**What this screenshot shows:** With **Colour properties in Bases** enabled, compatible Table and Card values use the colours defined by existing Metadata Visuals rules. Turning it off removes Metadata Visuals colouring from Bases and restores their native appearance without changing or deleting the rules.
+<em>This global setting enables or removes Bases colouring while reusing existing rules.</em>
+
+</div>
+
+With **Colour properties in Bases** enabled, compatible Table and Card values use existing rules. Turning it off restores their native appearance without changing or deleting those rules.
 
 ### 8.5 Sorting, filtering, and large Bases
 
 Sorting, filtering, and virtualised rendering do not change what a rule means. Values are re-evaluated when visible content changes, so a row/card continues to use its own field/value rule rather than inheriting a neighbour’s colour.
 
+<div align="center">
+
+<img src="assets/User%20Guide%20Images/metadata-visuals-12-bases-sorting-filtering.png" alt="Obsidian Bases Table with active filtering and preserved Metadata Visuals colours">
+
+<em>Changing a Base’s order or filter does not change the rule used for a visible value.</em>
+
+</div>
+
+After filtering, Complete remains green under Status; Draft remains red under Status, blue under Stage, and purple under publication-state; and Review remains orange. Editing and Finished remain native.
+
+<div align="center">
+
+<img src="assets/User%20Guide%20Images/metadata-visuals-13-multiple-or-large-bases.png" alt="Large Obsidian Bases Table with repeated property-specific Metadata Visuals colours">
+
+<em>Metadata Visuals refreshes each visible compatible Base as it renders.</em>
+
+</div>
+
+This 35-result Table shows that colouring is not limited to a small example. Repeated Complete, Draft, and Review records retain their correct Status colours; Draft remains blue under Stage and purple under publication-state; Editing and Finished remain native.
+
 ### 8.6 Unsupported List view
 
 Native Bases **List view is intentionally unsupported**. Obsidian does not expose reliable property identity for each rendered List value, so Metadata Visuals leaves List values native rather than risk treating every `Draft` as a Status value.
 
-### Screenshot 11 — List limitation
+<div align="center">
 
-![Native Obsidian Bases List view intentionally retaining native value colours](assets/User%20Guide%20Images/metadata-visuals-11-list-view-limitation.png)
+<img src="assets/User%20Guide%20Images/metadata-visuals-11-list-view-limitation.png" alt="Obsidian Bases List view retaining native value colours">
 
-**Caption:** _List view remains native by design because its displayed values cannot be mapped safely to individual fields._
+<em>List view remains native because displayed values cannot be mapped safely to individual fields.</em>
 
-**What this screenshot shows:** Values that receive Metadata Visuals colours in supported Table and Card views remain in Obsidian's native appearance in List view. The `Draft` record is the clearest example: its three visible `Draft` values remain native rather than receiving the red Status, blue Stage, and purple publication-state colours shown in supported views. This is an intentional correctness safeguard, not a broken toggle or rendering failure. Without reliable per-value property identity, Metadata Visuals avoids guessing which rule should apply.
+</div>
 
-### Screenshot 12 — Bases sorting/filtering
-
-![Native Obsidian Bases Table with active filtering and correctly preserved Metadata Visuals colours](assets/User%20Guide%20Images/metadata-visuals-12-bases-sorting-filtering.png)
-
-**Caption:** _Changing a Base’s order or filter does not change the property/value rule used for a visible result._
-
-**What this screenshot shows:** The Base has an active filter while supported property values retain their correct Metadata Visuals colours. `Status / Complete` remains green, `Status / Draft` remains red, `Stage / Draft` remains blue, `publication-state / Draft` remains purple, and `Status / Review` remains orange. Unmatched values such as `Editing` and `Finished` stay native. The colours follow each currently rendered property/value pair after filtering rather than a row’s original position or screen location.
-
-### Screenshot 13 — Multiple/large Bases
-
-![Large native Obsidian Bases Table showing repeated property-specific Metadata Visuals colours](assets/User%20Guide%20Images/metadata-visuals-13-multiple-or-large-bases.png)
-
-**Caption:** _Metadata Visuals refreshes each visible compatible Base as it renders._
-
-**What this screenshot shows:** A 35-result native Table demonstrates that Bases colouring is not limited to a small standalone example. Repeated Complete, Draft, and Review records retain their correct Status colours, while Draft under Stage remains blue and Draft under publication-state remains purple. Unmatched values such as Editing and Finished remain native. This demonstrates that visible results continue to be evaluated according to their own property and value as a larger Base is rendered.
+Values that are coloured in Table and Card views remain native in List view. The three Draft values shown cannot safely be identified as Status, Stage, or publication-state, so Metadata Visuals does not guess which rule to apply.
 
 ### 8.7 Unsupported or ambiguous property types
 
@@ -378,13 +409,15 @@ Use the settings footer or these project links:
 
 Include your Obsidian version, plugin version, the affected surface (Properties, File Explorer, Table, Card, or embedded Base), the field/value rule, and screenshots where possible. Do not include private note paths unless they are essential.
 
-### Screenshot 14 — Settings footer
+<div align="center">
 
-![Metadata Visuals settings footer showing project support and feedback links](assets/User%20Guide%20Images/metadata-visuals-14-plugin-info.png)
+<img src="assets/User%20Guide%20Images/metadata-visuals-14-plugin-info.png" alt="Metadata Visuals settings footer with support and feedback links">
 
-**Caption:** _The settings footer provides the project’s support and feedback links._
+<em>The settings footer provides the project’s support and feedback links.</em>
 
-**What this screenshot shows:** The Metadata Visuals information card provides direct routes for reporting bugs, requesting features, visiting the project and author sites, and supporting development. The plugin version is also visible, making it easier for users to identify the version they are reporting an issue against.
+</div>
+
+The information card links to bug reporting, feature requests, the project and author sites, and development support. It also displays the plugin version for issue reports.
 
 ## 13. Quick reference
 
@@ -398,5 +431,3 @@ Include your Obsidian version, plugin version, the affected surface (Properties,
 | Colour an enabled folder | **Colour enabled folders** plus folder context-menu enablement |
 | Remove one value | Row **Del** |
 | Remove an entire field group | Group **Delete rule** |
-
-The existing assets in `assets/User Guide Images/` are retained for reference. Images restored above still match the feature they demonstrate; images showing removed per-rule destination toggles or pre-Bases settings remain intentionally unembedded. Capture the remaining numbered gaps with the current UI rather than relying on those outdated controls.
