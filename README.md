@@ -136,6 +136,8 @@ npm run build
 npm run lint
 ```
 
+The automated regression suite covers rule matching, Bases rendering safeguards, File Explorer refresh behaviour, Smart Folder aggregation, and colour cleanup.
+
 ## License
 
 Metadata Visuals is released under the [0BSD License](LICENSE).
