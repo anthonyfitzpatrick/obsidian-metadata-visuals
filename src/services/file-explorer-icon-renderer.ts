@@ -1,12 +1,10 @@
 import {
 	setIcon,
+	TFile,
 	TFolder,
 } from 'obsidian';
 
-import type {
-	App,
-	TFile,
-} from 'obsidian';
+import type { App } from 'obsidian';
 
 import { MetadataRuleMatcher } from './metadata-rule-matcher';
 import { MetadataVisualRule } from '../types';
@@ -18,6 +16,9 @@ const STATUS_TODO = 'To Do';
 const STATUS_IN_PROGRESS = 'In Progress';
 const STATUS_DONE = 'Done';
 const REFRESH_DELAY_MS = 50;
+const FILE_TITLE_SELECTOR = '.nav-file-title[data-path]';
+const FOLDER_TITLE_SELECTOR = '.nav-folder-title[data-path]';
+const EXPLORER_TITLE_SELECTOR = `${FILE_TITLE_SELECTOR}, ${FOLDER_TITLE_SELECTOR}`;
 
 interface AppliedStyle {
 	appliedColor: string;
@@ -37,6 +38,9 @@ export class FileExplorerIconRenderer {
 	private refreshTimer: number | null = null;
 	private mutationObserver: MutationObserver | null = null;
 	private suppressMutationRefresh = false;
+	private suppressionReleaseTimer: number | null = null;
+	private fullRefreshPending = false;
+	private readonly pendingPaths = new Set<string>();
 	private readonly appliedStyles = new WeakMap<HTMLElement, AppliedStyle>();
 	private readonly styledElements = new Set<HTMLElement>();
 
@@ -67,12 +71,16 @@ export class FileExplorerIconRenderer {
 			}
 
 			for (const mutation of mutations) {
+				this.collectAffectedTitlePaths(mutation.target);
+				for (const addedNode of Array.from(mutation.addedNodes)) {
+					this.collectAffectedTitlePaths(addedNode);
+				}
 				for (const removedNode of Array.from(mutation.removedNodes)) {
 					this.releaseRemovedNode(removedNode);
 				}
 			}
 
-			this.scheduleRefreshAll();
+			this.schedulePendingPathRefresh();
 		});
 
 		this.mutationObserver.observe(this.app.workspace.containerEl, {
@@ -138,42 +146,66 @@ export class FileExplorerIconRenderer {
 	/**
 	 * Debounces full File Explorer refreshes.
 	 *
-	 * Metadata changes, layout changes, and DOM mutations can arrive in bursts.
+	 * Metadata changes, layout changes, and rule changes can arrive in bursts.
 	 * A short delay coalesces those bursts into one refresh without making the
 	 * visual update feel delayed to the user.
 	 */
 	scheduleRefreshAll(): void {
-		if (this.refreshTimer !== null) {
-			window.clearTimeout(this.refreshTimer);
-		}
-
-		this.refreshTimer = window.setTimeout(() => {
-			this.refreshTimer = null;
-			this.refreshAll();
-		}, REFRESH_DELAY_MS);
+		this.fullRefreshPending = true;
+		this.pendingPaths.clear();
+		this.scheduleRefresh();
 	}
 
 	/**
-	 * Recomputes labels for every markdown file and every enabled smart folder.
+	 * Recomputes labels for the File Explorer rows currently rendered by Obsidian.
 	 *
-	 * Missing smart folder paths are cleared from the DOM if possible. The
-	 * persisted setting is left alone here; path removal is handled by the plugin
-	 * lifecycle when Obsidian reports folder deletes.
+	 * This intentionally walks rendered rows rather than every vault file. Smart
+	 * folder aggregation is calculated once for the enabled folders currently
+	 * visible across File Explorer instances.
 	 */
 	refreshAll(): void {
-		for (const file of this.app.vault.getMarkdownFiles()) {
-			this.refreshFile(file);
-		}
+		this.withMutationRefreshSuppressed(() => {
+			const rulesByPath = new Map<string, MetadataVisualRule | null>();
+			for (const titleEl of this.findFileTitleEls()) {
+				const path = titleEl.getAttr('data-path');
+				if (!path) {
+					continue;
+				}
 
-		for (const path of this.getSmartFolderPaths()) {
-			const folder = this.app.vault.getAbstractFileByPath(path);
+				const file = this.app.vault.getAbstractFileByPath(path);
+				if (!(file instanceof TFile) || file.extension !== 'md') {
+					this.clearTitle(titleEl);
+					continue;
+				}
 
-			if (folder instanceof TFolder) {
-				this.refreshSmartFolder(folder);
-			} else {
-				this.clearPath(path);
+				let rule = rulesByPath.get(path);
+				if (rule === undefined) {
+					rule = this.matcher.matchFile(file);
+					rulesByPath.set(path, rule);
+				}
+				this.refreshFileTitle(titleEl, rule);
 			}
-		}
+
+			const enabledSmartFolderPaths = new Set(this.getSmartFolderPaths());
+			const visibleEnabledFolders = new Map<string, TFolder>();
+			for (const titleEl of this.findFolderTitleEls()) {
+				const path = titleEl.getAttr('data-path');
+				const folder = path ? this.app.vault.getAbstractFileByPath(path) : null;
+				if (path && enabledSmartFolderPaths.has(path) && folder instanceof TFolder) {
+					visibleEnabledFolders.set(path, folder);
+				}
+			}
+			const rulesByFolderPath = this.getSmartFolderRules(visibleEnabledFolders);
+			for (const titleEl of this.findFolderTitleEls()) {
+				const path = titleEl.getAttr('data-path');
+				if (!path || !visibleEnabledFolders.has(path)) {
+					this.clearTitle(titleEl);
+					continue;
+				}
+
+				this.refreshFolderTitle(titleEl, rulesByFolderPath.get(path) ?? null);
+			}
+		});
 	}
 
 	/**
@@ -190,13 +222,7 @@ export class FileExplorerIconRenderer {
 				...this.findFileTitleEls(path),
 				...this.findFolderTitleEls(path),
 			]) {
-				titleEl.findAll(`.${ICON_CLASS}`).forEach((iconEl) => {
-					iconEl.remove();
-				});
-				titleEl.findAll(`.${COLOURED_NAME_CLASS}`).forEach((contentEl) => {
-					this.restoreNameColour(contentEl);
-				});
-				titleEl.removeClass(DECORATED_CLASS);
+				this.clearTitle(titleEl);
 			}
 		});
 	}
@@ -213,6 +239,13 @@ export class FileExplorerIconRenderer {
 			window.clearTimeout(this.refreshTimer);
 			this.refreshTimer = null;
 		}
+		if (this.suppressionReleaseTimer !== null) {
+			window.clearTimeout(this.suppressionReleaseTimer);
+			this.suppressionReleaseTimer = null;
+		}
+		this.suppressMutationRefresh = false;
+		this.fullRefreshPending = false;
+		this.pendingPaths.clear();
 
 		this.mutationObserver?.disconnect();
 		this.mutationObserver = null;
@@ -237,19 +270,17 @@ export class FileExplorerIconRenderer {
 	 * so the renderer looks for all matching row elements rather than assuming a
 	 * single DOM node.
 	 */
-	private findFileTitleEls(path: string): HTMLElement[] {
-		return this.app.workspace.containerEl
-			.findAll('.nav-file-title[data-path]')
-			.filter((titleEl) => titleEl.getAttr('data-path') === path);
+	private findFileTitleEls(path?: string): HTMLElement[] {
+		const titleEls = this.app.workspace.containerEl.findAll(FILE_TITLE_SELECTOR);
+		return path ? titleEls.filter((titleEl) => titleEl.getAttr('data-path') === path) : titleEls;
 	}
 
 	/**
 	 * Finds visible File Explorer folder rows for a vault path.
 	 */
-	private findFolderTitleEls(path: string): HTMLElement[] {
-		return this.app.workspace.containerEl
-			.findAll('.nav-folder-title[data-path]')
-			.filter((titleEl) => titleEl.getAttr('data-path') === path);
+	private findFolderTitleEls(path?: string): HTMLElement[] {
+		const titleEls = this.app.workspace.containerEl.findAll(FOLDER_TITLE_SELECTOR);
+		return path ? titleEls.filter((titleEl) => titleEl.getAttr('data-path') === path) : titleEls;
 	}
 
 	/**
@@ -299,6 +330,43 @@ export class FileExplorerIconRenderer {
 		}
 	}
 
+	/** Clears and redraws one currently rendered markdown-file row. */
+	private refreshFileTitle(titleEl: HTMLElement, rule: MetadataVisualRule | null): void {
+		this.clearTitle(titleEl);
+		if (!rule) {
+			return;
+		}
+
+		const contentEl = titleEl.querySelector<HTMLElement>('.nav-file-title-content');
+		if (contentEl) {
+			this.applyRule(titleEl, contentEl, rule);
+		}
+	}
+
+	/** Clears and redraws one currently rendered enabled-folder row. */
+	private refreshFolderTitle(titleEl: HTMLElement, rule: MetadataVisualRule | null): void {
+		this.clearTitle(titleEl);
+		if (!rule) {
+			return;
+		}
+
+		const contentEl = titleEl.querySelector<HTMLElement>('.nav-folder-title-content');
+		if (contentEl) {
+			this.applyRule(titleEl, contentEl, rule);
+		}
+	}
+
+	/** Removes all decorations from one rendered File Explorer row. */
+	private clearTitle(titleEl: HTMLElement): void {
+		titleEl.findAll(`.${ICON_CLASS}`).forEach((iconEl) => {
+			iconEl.remove();
+		});
+		titleEl.findAll(`.${COLOURED_NAME_CLASS}`).forEach((contentEl) => {
+			this.restoreNameColour(contentEl);
+		});
+		titleEl.removeClass(DECORATED_CLASS);
+	}
+
 	/** Restores a filename colour only when it is still owned by Metadata Visuals. */
 	private restoreNameColour(contentEl: HTMLElement): void {
 		const appliedStyle = this.appliedStyles.get(contentEl);
@@ -330,6 +398,74 @@ export class FileExplorerIconRenderer {
 		}
 	}
 
+	/** Collects visible File Explorer paths from a mutation target or inserted subtree. */
+	private collectAffectedTitlePaths(node: Node): void {
+		const element = node.nodeType === Node.ELEMENT_NODE
+			? node as HTMLElement
+			: node.parentElement;
+		if (!element) {
+			return;
+		}
+
+		const titles: HTMLElement[] = [];
+		const containingTitle = element.closest<HTMLElement>(EXPLORER_TITLE_SELECTOR);
+		if (containingTitle) {
+			titles.push(containingTitle);
+		}
+		if (element.matches(EXPLORER_TITLE_SELECTOR)) {
+			titles.push(element);
+		}
+		titles.push(...Array.from(element.querySelectorAll<HTMLElement>(EXPLORER_TITLE_SELECTOR)));
+
+		for (const titleEl of titles) {
+			const path = titleEl.getAttr('data-path');
+			if (path) {
+				this.pendingPaths.add(path);
+			}
+		}
+	}
+
+	/** Debounces a set of current File Explorer paths without escalating to a vault scan. */
+	private schedulePendingPathRefresh(): void {
+		if (this.pendingPaths.size === 0 || this.fullRefreshPending) {
+			return;
+		}
+		this.scheduleRefresh();
+	}
+
+	private scheduleRefresh(): void {
+		if (this.refreshTimer !== null) {
+			window.clearTimeout(this.refreshTimer);
+		}
+
+		this.refreshTimer = window.setTimeout(() => {
+			this.refreshTimer = null;
+			if (this.fullRefreshPending) {
+				this.fullRefreshPending = false;
+				this.refreshAll();
+				return;
+			}
+
+			const paths = Array.from(this.pendingPaths);
+			this.pendingPaths.clear();
+			this.refreshPaths(paths);
+		}, REFRESH_DELAY_MS);
+	}
+
+	/** Refreshes only paths represented by a recent File Explorer DOM mutation. */
+	private refreshPaths(paths: string[]): void {
+		for (const path of paths) {
+			const file = this.app.vault.getAbstractFileByPath(path);
+			if (file instanceof TFile && file.extension === 'md') {
+				this.refreshFile(file);
+			} else if (file instanceof TFolder) {
+				this.refreshSmartFolder(file);
+			} else {
+				this.clearPath(path);
+			}
+		}
+	}
+
 	/**
 	 * Calculates which configured rule should be displayed for a smart folder.
 	 *
@@ -356,6 +492,57 @@ export class FileExplorerIconRenderer {
 		}
 
 		return editingStatusRules.rulesByValue.get(nextStatus) ?? null;
+	}
+
+	/**
+	 * Calculates rules for several visible enabled folders in one vault pass.
+	 *
+	 * Full presentation refreshes can show the same folders in multiple File
+	 * Explorer leaves. Walking each markdown file once avoids an independent
+	 * vault enumeration for every enabled folder while preserving the targeted
+	 * refresh path used for one changed folder.
+	 */
+	private getSmartFolderRules(foldersByPath: Map<string, TFolder>): Map<string, MetadataVisualRule | null> {
+		const rulesByFolderPath = new Map<string, MetadataVisualRule | null>();
+		const editingStatusRules = this.getEditingStatusRules();
+		if (!editingStatusRules) {
+			for (const path of foldersByPath.keys()) {
+				rulesByFolderPath.set(path, null);
+			}
+			return rulesByFolderPath;
+		}
+
+		const statusesByFolderPath = new Map<string, string[]>();
+		for (const path of foldersByPath.keys()) {
+			statusesByFolderPath.set(path, []);
+		}
+
+		for (const file of this.app.vault.getMarkdownFiles()) {
+			const status = this.getMatchedStatus(
+				this.app.metadataCache.getFileCache(file)?.frontmatter?.[editingStatusRules.field],
+			);
+			if (!status) {
+				continue;
+			}
+
+			let parent = file.parent;
+			while (parent) {
+				const folder = foldersByPath.get(parent.path);
+				if (folder && !this.isFolderSelfNote(file, folder)) {
+					statusesByFolderPath.get(parent.path)?.push(status);
+				}
+				parent = parent.parent;
+			}
+		}
+
+		for (const [path, statuses] of statusesByFolderPath) {
+			const status = this.getFolderStatus(statuses);
+			rulesByFolderPath.set(path, status
+				? editingStatusRules.rulesByValue.get(status) ?? null
+				: null);
+		}
+
+		return rulesByFolderPath;
 	}
 
 	/**
@@ -579,8 +766,12 @@ export class FileExplorerIconRenderer {
 		try {
 			callback();
 		} finally {
-			window.setTimeout(() => {
+			if (this.suppressionReleaseTimer !== null) {
+				window.clearTimeout(this.suppressionReleaseTimer);
+			}
+			this.suppressionReleaseTimer = window.setTimeout(() => {
 				this.suppressMutationRefresh = false;
+				this.suppressionReleaseTimer = null;
 			}, 0);
 		}
 	}
