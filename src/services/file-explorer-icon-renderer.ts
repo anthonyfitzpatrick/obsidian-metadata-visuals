@@ -19,6 +19,11 @@ const STATUS_IN_PROGRESS = 'In Progress';
 const STATUS_DONE = 'Done';
 const REFRESH_DELAY_MS = 50;
 
+interface AppliedStyle {
+	appliedColor: string;
+	previousColor: string;
+}
+
 /**
  * Renders Metadata Visuals decorations into Obsidian's File Explorer.
  *
@@ -32,6 +37,8 @@ export class FileExplorerIconRenderer {
 	private refreshTimer: number | null = null;
 	private mutationObserver: MutationObserver | null = null;
 	private suppressMutationRefresh = false;
+	private readonly appliedStyles = new WeakMap<HTMLElement, AppliedStyle>();
+	private readonly styledElements = new Set<HTMLElement>();
 
 	constructor(
 		private readonly app: App,
@@ -181,8 +188,7 @@ export class FileExplorerIconRenderer {
 					iconEl.remove();
 				});
 				titleEl.findAll(`.${COLOURED_NAME_CLASS}`).forEach((contentEl) => {
-					contentEl.removeClass(COLOURED_NAME_CLASS);
-					contentEl.style.removeProperty('color');
+					this.restoreNameColour(contentEl);
 				});
 				titleEl.removeClass(DECORATED_CLASS);
 			}
@@ -213,10 +219,9 @@ export class FileExplorerIconRenderer {
 			titleEl.removeClass(DECORATED_CLASS);
 		});
 
-		this.app.workspace.containerEl.findAll(`.${COLOURED_NAME_CLASS}`).forEach((contentEl) => {
-			contentEl.removeClass(COLOURED_NAME_CLASS);
-			contentEl.style.removeProperty('color');
-		});
+		for (const contentEl of this.styledElements) {
+			this.restoreNameColour(contentEl);
+		}
 	}
 
 	/**
@@ -268,13 +273,40 @@ export class FileExplorerIconRenderer {
 		}
 
 		if (rule.colourFilename) {
+			if (!this.appliedStyles.has(contentEl)) {
+				this.appliedStyles.set(contentEl, {
+					appliedColor: '',
+					previousColor: contentEl.style.color,
+				});
+				this.styledElements.add(contentEl);
+			}
 			contentEl.addClass(COLOURED_NAME_CLASS);
 			contentEl.style.color = rule.color;
+			const appliedStyle = this.appliedStyles.get(contentEl);
+			if (appliedStyle) {
+				appliedStyle.appliedColor = contentEl.style.color;
+			}
 		}
 
 		if (rule.showIcon || rule.colourFilename) {
 			titleEl.addClass(DECORATED_CLASS);
 		}
+	}
+
+	/** Restores a filename colour only when it is still owned by Metadata Visuals. */
+	private restoreNameColour(contentEl: HTMLElement): void {
+		const appliedStyle = this.appliedStyles.get(contentEl);
+		if (!appliedStyle) {
+			contentEl.removeClass(COLOURED_NAME_CLASS);
+			return;
+		}
+
+		if (contentEl.style.color === appliedStyle.appliedColor) {
+			contentEl.style.color = appliedStyle.previousColor;
+		}
+		contentEl.removeClass(COLOURED_NAME_CLASS);
+		this.appliedStyles.delete(contentEl);
+		this.styledElements.delete(contentEl);
 	}
 
 	/**
