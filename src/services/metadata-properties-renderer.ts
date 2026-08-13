@@ -17,6 +17,11 @@ import {
 const PROPERTY_COLOUR_CLASS = 'metadata-visuals-property-coloured';
 const REFRESH_DELAY_MS = 50;
 
+interface AppliedStyle {
+	appliedColor: string;
+	previousColor: string;
+}
+
 /**
  * Colours matching values in Obsidian's visible note Properties panel.
  *
@@ -29,6 +34,8 @@ const REFRESH_DELAY_MS = 50;
 export class MetadataPropertiesRenderer {
 	private refreshTimer: number | null = null;
 	private mutationObserver: MutationObserver | null = null;
+	private readonly appliedStyles = new WeakMap<HTMLElement, AppliedStyle>();
+	private readonly styledElements = new Set<HTMLElement>();
 
 	constructor(
 		private readonly app: App,
@@ -50,6 +57,12 @@ export class MetadataPropertiesRenderer {
 		}
 
 		this.mutationObserver = new MutationObserver((mutations) => {
+			for (const mutation of mutations) {
+				for (const removedNode of Array.from(mutation.removedNodes)) {
+					this.releaseRemovedNode(removedNode);
+				}
+			}
+
 			if (mutations.some((mutation) => this.containsMetadataElement(mutation.target))) {
 				this.scheduleRefresh();
 			}
@@ -113,10 +126,9 @@ export class MetadataPropertiesRenderer {
 			this.refreshTimer = null;
 		}
 
-		this.app.workspace.containerEl.findAll(`.${PROPERTY_COLOUR_CLASS}`).forEach((valueEl) => {
-			valueEl.removeClass(PROPERTY_COLOUR_CLASS);
-			valueEl.style.removeProperty('color');
-		});
+		for (const valueEl of this.styledElements) {
+			this.restoreColour(valueEl);
+		}
 	}
 
 	/**
@@ -269,16 +281,57 @@ export class MetadataPropertiesRenderer {
 		const visibleValue = this.normalizeStatusValue(this.getElementValue(valueEl));
 		const expectedNormalizedValue = this.normalizeStatusValue(expectedValue);
 
-		return visibleValue === expectedNormalizedValue
-			|| visibleValue.split('\n').some((value) => this.normalizeStatusValue(value) === expectedNormalizedValue);
+		return visibleValue === expectedNormalizedValue;
 	}
 
 	/**
 	 * Applies the class and inline colour used for cleanup and visual styling.
 	 */
 	private colourPropertyValue(valueEl: HTMLElement, color: string): void {
+		if (!this.appliedStyles.has(valueEl)) {
+			this.appliedStyles.set(valueEl, {
+				appliedColor: '',
+				previousColor: valueEl.style.color,
+			});
+			this.styledElements.add(valueEl);
+		}
+
 		valueEl.addClass(PROPERTY_COLOUR_CLASS);
 		valueEl.style.color = color;
+		const appliedStyle = this.appliedStyles.get(valueEl);
+		if (appliedStyle) {
+			appliedStyle.appliedColor = valueEl.style.color;
+		}
+	}
+
+	/** Restores a colour only when it is still owned by Metadata Visuals. */
+	private restoreColour(valueEl: HTMLElement): void {
+		const appliedStyle = this.appliedStyles.get(valueEl);
+		if (!appliedStyle) {
+			return;
+		}
+
+		if (valueEl.style.color === appliedStyle.appliedColor) {
+			valueEl.style.color = appliedStyle.previousColor;
+		}
+		valueEl.removeClass(PROPERTY_COLOUR_CLASS);
+		this.appliedStyles.delete(valueEl);
+		this.styledElements.delete(valueEl);
+	}
+
+	/** Releases ownership records for Properties nodes discarded by Obsidian. */
+	private releaseRemovedNode(node: Node): void {
+		if (node.nodeType !== Node.ELEMENT_NODE) {
+			return;
+		}
+
+		const element = node as HTMLElement;
+		if (element.hasClass(PROPERTY_COLOUR_CLASS)) {
+			this.restoreColour(element);
+		}
+		for (const valueEl of element.findAll(`.${PROPERTY_COLOUR_CLASS}`)) {
+			this.restoreColour(valueEl);
+		}
 	}
 
 	/**
