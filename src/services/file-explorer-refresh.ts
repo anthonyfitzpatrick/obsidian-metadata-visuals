@@ -1,3 +1,6 @@
+import type { MetadataVisualRule } from '../types';
+import { normalizeMetadataRuleValue } from './metadata-rule-values';
+
 /** Native File Explorer title rows that expose a vault path. */
 export const FILE_TITLE_SELECTOR = '.nav-file-title[data-path]';
 export const FOLDER_TITLE_SELECTOR = '.nav-folder-title[data-path]';
@@ -59,4 +62,23 @@ export function getSmartFolderAggregateStatus(statuses: string[]): string | null
 		: hasTodo && !hasDone
 			? STATUS_TODO
 			: null;
+}
+
+/**
+ * Builds a smart-folder status lookup without allowing later duplicate rules
+ * to overwrite the first configured visual rule.
+ */
+export function getFirstSmartFolderRulesByValue(
+	rules: Iterable<MetadataVisualRule>,
+): Map<string, MetadataVisualRule> {
+	const rulesByValue = new Map<string, MetadataVisualRule>();
+
+	for (const rule of rules) {
+		const value = normalizeMetadataRuleValue(rule.value);
+		if (!rulesByValue.has(value)) {
+			rulesByValue.set(value, rule);
+		}
+	}
+
+	return rulesByValue;
 }

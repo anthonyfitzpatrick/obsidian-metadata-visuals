@@ -1,7 +1,73 @@
 import type { App, CachedMetadata, TFile } from 'obsidian';
 
 import { MetadataVisualRule } from '../types';
-import { metadataRuleValueMatches } from './metadata-rule-values';
+import {
+	getMetadataPropertyValue,
+	metadataRuleFieldsMatch,
+	metadataRuleValueMatches,
+} from './metadata-rule-values';
+
+/**
+ * Returns the first eligible configured rule matching one property/value pair.
+ *
+ * Settings order is the precedence contract across every Metadata Visuals
+ * surface. Callers can narrow their eligible rules for a surface, but must not
+ * reverse, sort, or overwrite the configured sequence before calling this
+ * helper.
+ */
+export function findMatchingMetadataRule(
+	rules: Iterable<MetadataVisualRule>,
+	field: string,
+	actualValue: unknown,
+	isEligible: (rule: MetadataVisualRule) => boolean = () => true,
+): MetadataVisualRule | null {
+	for (const rule of rules) {
+		if (
+			!isEligible(rule)
+			|| rule.field.trim() === ''
+			|| rule.value.trim() === ''
+			|| !metadataRuleFieldsMatch(rule.field, field)
+		) {
+			continue;
+		}
+
+		if (metadataRuleValueMatches(actualValue, rule.value)) {
+			return rule;
+		}
+	}
+
+	return null;
+}
+
+/**
+ * Resolves the first configured rule matching any property supplied by a
+ * caller. This is used when a surface evaluates an entire frontmatter object
+ * rather than one already-identified field/value pair.
+ */
+export function findFirstMatchingMetadataRule(
+	rules: Iterable<MetadataVisualRule>,
+	getPropertyValue: (field: string) => unknown,
+	isEligible: (rule: MetadataVisualRule) => boolean = () => true,
+): MetadataVisualRule | null {
+	for (const rule of rules) {
+		const field = rule.field.trim();
+		if (!field) {
+			continue;
+		}
+
+		const match = findMatchingMetadataRule(
+			[rule],
+			field,
+			getPropertyValue(field),
+			isEligible,
+		);
+		if (match) {
+			return match;
+		}
+	}
+
+	return null;
+}
 
 /**
  * Matches markdown notes against the configured metadata visual rules.
@@ -46,25 +112,11 @@ export class MetadataRuleMatcher {
 		cache: CachedMetadata,
 		rules: MetadataVisualRule[],
 	): MetadataVisualRule | null {
-		for (const rule of rules) {
-			if (rule.target === 'folders') {
-				continue;
-			}
-
-			const field = rule.field.trim();
-			const expectedValue = rule.value.trim();
-
-			if (!field || !expectedValue || !rule.icon.trim()) {
-				continue;
-			}
-
-			const actualValue: unknown = cache.frontmatter?.[field];
-			if (metadataRuleValueMatches(actualValue, expectedValue)) {
-				return rule;
-			}
-		}
-
-		return null;
+		return findFirstMatchingMetadataRule(
+			rules,
+			(field) => getMetadataPropertyValue(cache.frontmatter, field),
+			(rule) => rule.target !== 'folders' && rule.icon.trim() !== '',
+		);
 	}
 
 }

@@ -15,6 +15,10 @@ import { FileExplorerIconRenderer } from './services/file-explorer-icon-renderer
 import { BasesPropertiesRenderer } from './integrations/bases/bases-properties-renderer';
 import { MetadataPropertiesRenderer } from './services/metadata-properties-renderer';
 import { MetadataRuleMatcher } from './services/metadata-rule-matcher';
+import {
+	metadataRuleFieldsMatch,
+	normalizeMetadataPropertyKey,
+} from './services/metadata-rule-values';
 import { MetadataVisualsSettingsTab } from './settings-tab';
 import {
 	DEFAULT_SETTINGS,
@@ -232,7 +236,7 @@ export default class MetadataVisualsPlugin extends Plugin {
 	private getFileExplorerRules(): MetadataVisualRule[] {
 		this.ensureFileExplorerField();
 
-		return this.settings.rules.filter((rule) => rule.field === this.settings.fileExplorerField);
+		return this.settings.rules.filter((rule) => metadataRuleFieldsMatch(rule.field, this.settings.fileExplorerField));
 	}
 
 	/** Returns the selected File Explorer field when folder inheritance is enabled. */
@@ -257,7 +261,9 @@ export default class MetadataVisualsPlugin extends Plugin {
 			return;
 		}
 
-		if (fields.includes(this.settings.fileExplorerField)) {
+		const selectedField = fields.find((field) => metadataRuleFieldsMatch(field, this.settings.fileExplorerField));
+		if (selectedField) {
+			this.settings.fileExplorerField = selectedField;
 			return;
 		}
 
@@ -273,7 +279,7 @@ export default class MetadataVisualsPlugin extends Plugin {
 		for (const rule of this.settings.rules) {
 			const field = rule.field.trim();
 
-			if (field && !fields.includes(field)) {
+			if (field && !fields.some((existingField) => metadataRuleFieldsMatch(existingField, field))) {
 				fields.push(field);
 			}
 		}
@@ -359,7 +365,7 @@ export default class MetadataVisualsPlugin extends Plugin {
 				: true,
 			colourEnabledFolders: typeof data.colourEnabledFolders === 'boolean'
 				? data.colourEnabledFolders
-				: smartFolderFields.includes(fileExplorerField),
+				: smartFolderFields.some((field) => metadataRuleFieldsMatch(field, fileExplorerField)),
 			fileExplorerField,
 			collapsedRuleGroups: Array.isArray(data.collapsedRuleGroups)
 				? data.collapsedRuleGroups.filter((field): field is string => typeof field === 'string')
@@ -437,13 +443,17 @@ export default class MetadataVisualsPlugin extends Plugin {
 		const fields: string[] = [];
 
 		for (const rule of rules) {
-			if (rule.field && !fields.includes(rule.field)) {
-				fields.push(rule.field);
+			const field = rule.field.trim();
+			if (field && !fields.some((existingField) => metadataRuleFieldsMatch(existingField, field))) {
+				fields.push(field);
 			}
 		}
 
-		if (typeof value === 'string' && fields.includes(value)) {
-			return value;
+		if (typeof value === 'string') {
+			const selectedField = fields.find((field) => metadataRuleFieldsMatch(field, value));
+			if (selectedField) {
+				return selectedField;
+			}
 		}
 
 		return fields[0] ?? '';
@@ -524,7 +534,7 @@ export default class MetadataVisualsPlugin extends Plugin {
 	): void {
 		menu.addItem((item) => {
 			item
-				.setTitle('Metadata Visuals')
+				.setTitle('Metadata visuals')
 				.setIcon('tags');
 
 			const submenu = this.getSubmenu(item);
@@ -628,23 +638,28 @@ export default class MetadataVisualsPlugin extends Plugin {
 				continue;
 			}
 
-			const values = groups.get(field) ?? [];
+			const existingGroup = Array.from(groups.entries())
+				.find(([existingField]) => metadataRuleFieldsMatch(existingField, field));
+			const groupField = existingGroup?.[0] ?? field;
+			const values = existingGroup?.[1] ?? [];
 
 			if (!values.some((existingValue) => existingValue.value === value)) {
 				values.push({ value, icon: rule.icon });
 			}
 
-			groups.set(field, values);
+			groups.set(groupField, values);
 		}
 
 		for (const [field, configuredValues] of Object.entries(this.settings.allowedValues)) {
-			const values = groups.get(field);
+			const existingGroup = Array.from(groups.entries())
+				.find(([existingField]) => metadataRuleFieldsMatch(existingField, field));
 
 			// A value list only becomes a bulk-update source after the field has a
 			// visual rule group. This retains the existing opt-in behaviour.
-			if (!values) {
+			if (!existingGroup) {
 				continue;
 			}
+			const [groupField, values] = existingGroup;
 
 			const configuredValueSet = new Set<string>();
 			const configuredMenuValues: BulkUpdateValue[] = [];
@@ -665,7 +680,7 @@ export default class MetadataVisualsPlugin extends Plugin {
 
 			// The Select definition is the user-facing source of truth for order.
 			// Retain rule-only values after it so legacy/manual rules remain usable.
-			groups.set(field, [
+			groups.set(groupField, [
 				...configuredMenuValues,
 				...values.filter((existingValue) => !configuredValueSet.has(existingValue.value)),
 			]);
@@ -700,7 +715,9 @@ export default class MetadataVisualsPlugin extends Plugin {
 			let changed = false;
 
 			for (const [field, importedValues] of definitions) {
-				const existingValues = this.settings.allowedValues[field] ?? [];
+				const storedField = Object.keys(this.settings.allowedValues)
+					.find((existingField) => metadataRuleFieldsMatch(existingField, field)) ?? field;
+				const existingValues = this.settings.allowedValues[storedField] ?? [];
 				// Keep Metadata Menu's current order authoritative, but retain values
 				// previously imported from a definition that no longer contains them.
 				const mergedValues = Array.from(new Set([
@@ -709,7 +726,7 @@ export default class MetadataVisualsPlugin extends Plugin {
 				]));
 
 				if (existingValues.join('\u0000') !== mergedValues.join('\u0000')) {
-					this.settings.allowedValues[field] = mergedValues;
+					this.settings.allowedValues[storedField] = mergedValues;
 					changed = true;
 				}
 			}
@@ -785,7 +802,7 @@ export default class MetadataVisualsPlugin extends Plugin {
 			this.explorerIcons.scheduleRefreshAll();
 		} catch (error) {
 			console.error('Metadata Visuals: failed to update metadata.', error);
-			new Notice('Metadata Visuals: failed to update metadata.');
+			new Notice('Metadata visuals: failed to update metadata.');
 		}
 	}
 
@@ -823,7 +840,9 @@ export default class MetadataVisualsPlugin extends Plugin {
 			? this.parseFrontmatter(frontmatterInfo.yaml)
 			: {};
 
-		frontmatter[field] = value;
+		const existingKey = Object.keys(frontmatter)
+			.find((propertyKey) => normalizeMetadataPropertyKey(propertyKey) === normalizeMetadataPropertyKey(field));
+		frontmatter[existingKey ?? field] = value;
 
 		const yaml = stringifyYaml(frontmatter);
 		const normalizedYaml = yaml.endsWith('\n') ? yaml : `${yaml}\n`;

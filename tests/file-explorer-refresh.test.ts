@@ -3,9 +3,28 @@ import { describe, expect, it } from 'vitest';
 import { FileExplorerIconRenderer } from '../src/services/file-explorer-icon-renderer';
 import {
 	collectFileExplorerTitlePaths,
+	getFirstSmartFolderRulesByValue,
 	getSmartFolderAggregateStatus,
 } from '../src/services/file-explorer-refresh';
-import { normalizeMetadataRuleValue } from '../src/services/metadata-rule-values';
+import {
+	getMetadataPropertyValue,
+	normalizeMetadataRuleValue,
+} from '../src/services/metadata-rule-values';
+import type { MetadataVisualRule } from '../src/types';
+
+function makeRule(overrides: Partial<MetadataVisualRule> = {}): MetadataVisualRule {
+	return {
+		id: 'rule',
+		field: 'Status',
+		value: 'Draft',
+		icon: 'tag',
+		color: '#5ff762',
+		colourFilename: true,
+		showIcon: true,
+		target: 'both',
+		...overrides,
+	};
+}
 
 function makeFileTitle(path: string): HTMLElement {
 	const row = document.createElement('div');
@@ -130,5 +149,22 @@ describe('smart-folder status aggregation', () => {
 	it('uses the current normalisation before aggregation', () => {
 		const statuses = ['🔴 To Do', '🟢 Done'].map(normalizeMetadataRuleValue);
 		expect(getSmartFolderAggregateStatus(statuses)).toBe('In Progress');
+	});
+
+	it('keeps the first configured smart-folder rule for duplicate statuses', () => {
+		const first = makeRule({ id: 'first', value: 'To Do', color: 'red' });
+		const second = makeRule({ id: 'second', value: 'To Do', color: 'blue' });
+		expect(getFirstSmartFolderRulesByValue([first, second]).get('To Do')?.id).toBe('first');
+		expect(getFirstSmartFolderRulesByValue([second, first]).get('To Do')?.id).toBe('second');
+	});
+
+	it('normalises duplicate smart-folder rule values before retaining the first rule', () => {
+		const first = makeRule({ id: 'first', value: '🔴 To Do', color: 'red' });
+		const second = makeRule({ id: 'second', value: 'To Do', color: 'blue' });
+		expect(getFirstSmartFolderRulesByValue([first, second]).get('To Do')?.id).toBe('first');
+	});
+
+	it('uses the canonical key identity when reading Smart Folder statuses', () => {
+		expect(getMetadataPropertyValue({ sTaTuS: 'To Do' }, 'STATUS')).toBe('To Do');
 	});
 });
